@@ -7,7 +7,7 @@
       battle: "Batalha",
       battle_sub: "Espante as preocupa\xE7\xF5es que voam na sua dire\xE7\xE3o",
       zen: "Voo Zen",
-      zen_sub: "Sem inimigos. Respire devagar e colete bal\xF5es",
+      zen_sub: "Sem inimigos, 2 minutos. Respire devagar e colete bal\xF5es",
       with_camera: "Jogar com a c\xE2mera",
       with_touch: "Jogar com o dedo",
       watch: "Ver um voo gravado",
@@ -27,9 +27,9 @@
       seconds: "segundos",
       s_fireballs: "bolas de fogo (piscadas)",
       s_roars: "rugidos",
-      s_flame: "segundos de chama (falando)",
-      s_zen: "segundos em Voo Zen (respirando devagar)",
-      s_calm: "segundos com o cora\xE7\xE3o em ritmo calmo",
+      s_flame: "de chama (falando)",
+      s_zen: "de asas lentas (respirando devagar)",
+      s_calm: "carregando o escudo (ritmo do pulso est\xE1vel)",
       s_beats: "batidas do cora\xE7\xE3o viraram bumbo",
       s_kills: "preocupa\xE7\xF5es espantadas",
       s_lanterns: "bal\xF5es coletados",
@@ -37,13 +37,21 @@
       forms_used: "Formas que seu rosto despertou",
       reading: "Lendo seu rosto\u2026",
       paused: "Pausado",
+      warming: "Lendo seu rosto\u2026 as preocupa\xE7\xF5es esperam at\xE9 chegar o primeiro sinal (uns 15 s).",
+      signals_got: "Sinais que chegaram neste voo",
+      not_read: "n\xE3o lido",
+      zen_done: "Voo Zen completo: 2 minutos",
+      long_blink: "\u{1F441}\uFE0F Piscada longa: s\xF3 solta fogo se voc\xEA fechar os olhos por meio segundo (piscadas normais n\xE3o contam)",
+      replay_badge: "\u25B6 VOO GRAVADO \xB7 n\xFAmeros reais da Presage lendo o v\xEDdeo ao lado",
+      apk_line: "No celular Android, o app usa a c\xE2mera de verdade:",
+      apk_link: "baixar o app (APK)",
       sig: {
         breath: ["Respira\xE7\xE3o", "inspira sobe, expira desce"],
-        rate: ["Ritmo", "8 por minuto ou menos: Voo Zen"],
+        rate: ["Ritmo", "8 por minuto ou menos por 8 s: asas lentas"],
         pulse: ["Pulso", "bate as asas e o bumbo"],
         wave: ["Onda do pulso", "o cora\xE7\xE3o do drag\xE3o brilha"],
-        hrv: ["Calma (VFC)", "carrega o escudo"],
-        eda: ["Tens\xE3o (EDA)", "traz a tempestade"],
+        hrv: ["Ritmo do pulso (VFC)", "est\xE1vel carrega o escudo"],
+        eda: ["Ativa\xE7\xE3o (EDA)", "traz a tempestade"],
         blink: ["Piscar", "bola de fogo"],
         talking: ["Falar", "jato de chamas"],
         mouth: ["Boca aberta", "rugido"],
@@ -54,7 +62,7 @@
       touch_note: "Modo dedo: seu dedo faz o papel do corpo. No computador, quem controla \xE9 a c\xE2mera.",
       wellness: "Jogo de bem-estar. N\xE3o \xE9 exame nem diagn\xF3stico.",
       rotate: "Deite o celular para voar",
-      key_label: "Sua chave da Presage (s\xF3 na primeira vez, fica guardada neste celular)",
+      key_label: "Sua pr\xF3pria chave da Presage (s\xF3 na primeira vez; fica no armazenamento privado deste app e some ao desinstalar)",
       key_hint: "cole a chave aqui"
     },
     en: {
@@ -63,7 +71,7 @@
       battle: "Battle",
       battle_sub: "Scare off the worries flying at you",
       zen: "Zen Glide",
-      zen_sub: "No enemies. Breathe slowly and collect balloons",
+      zen_sub: "No enemies, 2 minutes. Breathe slowly and collect balloons",
       with_camera: "Play with the camera",
       with_touch: "Play with touch",
       watch: "Watch a recorded flight",
@@ -83,9 +91,9 @@
       seconds: "seconds",
       s_fireballs: "fireballs (blinks)",
       s_roars: "roars",
-      s_flame: "seconds of flame (talking)",
-      s_zen: "seconds of Zen Glide (slow breathing)",
-      s_calm: "seconds with a calm heart rhythm",
+      s_flame: "of flame (talking)",
+      s_zen: "of slow wings (slow breathing)",
+      s_calm: "charging the shield (steady pulse rhythm)",
       s_beats: "heartbeats became drum hits",
       s_kills: "worries scared off",
       s_lanterns: "balloons collected",
@@ -93,12 +101,20 @@
       forms_used: "Forms your face woke up",
       reading: "Reading your face\u2026",
       paused: "Paused",
+      warming: "Reading your face\u2026 the worries wait until the first signal arrives (about 15 s).",
+      signals_got: "Signals that arrived this flight",
+      not_read: "not read",
+      zen_done: "Zen Glide complete: 2 minutes",
+      long_blink: "\u{1F441}\uFE0F Long blink: fire only when you close your eyes for half a second (ordinary blinks don't count)",
+      replay_badge: "\u25B6 RECORDED FLIGHT \xB7 real Presage numbers read from the video beside it",
+      apk_line: "On an Android phone, the app uses the real camera:",
+      apk_link: "download the app (APK)",
       sig: {
         breath: ["Breathing", "in: rise, out: glide down"],
-        rate: ["Pace", "8 a minute or slower: Zen Glide"],
+        rate: ["Pace", "8 a minute or slower for 8 s: slow wings"],
         pulse: ["Pulse", "beats the wings and the drum"],
         wave: ["Pulse wave", "the dragon's heart glows"],
-        hrv: ["Calm (HRV)", "charges the shield"],
+        hrv: ["Pulse rhythm (HRV)", "steady charges the shield"],
         eda: ["Arousal (EDA)", "brings the storm"],
         blink: ["Blink", "fireball"],
         talking: ["Talk", "flame stream"],
@@ -110,7 +126,7 @@
       touch_note: "Touch mode: your finger stands in for your body. On a computer, the camera flies it.",
       wellness: "A wellbeing game. Not a medical test or diagnosis.",
       rotate: "Turn your phone sideways to fly",
-      key_label: "Your Presage API key (first time only, kept on this phone)",
+      key_label: "Your own Presage API key (first time only; kept in this app's private storage, deleted when you uninstall it)",
       key_hint: "paste the key here"
     }
   };
@@ -165,15 +181,20 @@
     disgust: { color: "#9be15d", name: { pt: "Veneno", en: "Venom" }, power: { pt: "rastro venenoso", en: "venom trail" } },
     contempt: { color: "#a36bff", name: { pt: "Eclipse", en: "Eclipse" }, power: { pt: "tiros teleguiados", en: "homing shots" } }
   };
-  function createControls({ invertBreath = false } = {}) {
+  function createControls({ invertBreath = false, longBlink = false, formHold = 1.5 } = {}) {
     return {
       invertBreath,
+      longBlink,
+      formHold,
+      live: false,
       t: 0,
       trace: [],
       lift: 0,
       breathRate: null,
       zen: false,
-      bpm: 72,
+      rates: [],
+      lastTalk: -9,
+      bpm: null,
       heartPhase: 0,
       wave: [],
       heartGlow: 0,
@@ -182,6 +203,8 @@
       eda: [],
       storm: 0,
       blinkOn: false,
+      blinkStart: 0,
+      blinkFired: false,
       lastFire: -9,
       fire: 0,
       talking: false,
@@ -198,6 +221,9 @@
       form: "neutral",
       formSince: 0,
       lastExpr: -9,
+      cand: null,
+      candSince: 0,
+      seenForms: {},
       used: { breath: 0, rate: 0, pulse: 0, wave: 0, hrv: 0, eda: 0, blink: 0, talking: 0, mouth: 0, head: 0, expression: 0 }
     };
   }
@@ -207,6 +233,8 @@
   };
   function feed(c, f, t) {
     c.t = t;
+    if (f && Object.keys(f).length) c.live = true;
+    if (f.talking) c.lastTalk = t;
     if (f.breathTrace?.length) {
       c.used.breath++;
       for (const p of f.breathTrace) c.trace.push({ t, v: c.invertBreath ? -p.v : p.v });
@@ -215,11 +243,14 @@
       const now = c.trace[c.trace.length - 1].v;
       c.lift = hi - lo > 1e-9 ? clamp((now - lo) / (hi - lo) * 2 - 1, -1, 1) : 0;
     }
-    if (Number.isFinite(f.breathRate) && (f.breathConf ?? 0) >= CONF) {
+    if (Number.isFinite(f.breathRate) && (f.breathConf ?? 0) >= CONF && t - c.lastTalk > 3) {
       c.used.rate++;
       c.breathRate = f.breathRate;
-      c.zen = f.breathRate <= 8;
+      c.rates.push({ t, v: f.breathRate });
+      keep(c.rates, t - 15);
     }
+    keep(c.rates, t - 15);
+    c.zen = t - c.lastTalk > 3 && c.rates.length >= 2 && c.rates[c.rates.length - 1].t - c.rates[0].t >= 8 && c.rates.every((r) => r.v <= 8);
     if (Number.isFinite(f.pulse) && (f.pulseConf ?? 0) >= CONF) {
       c.used.pulse++;
       c.bpm = clamp(f.pulse, 40, 160);
@@ -246,7 +277,18 @@
       }
     }
     if (f.blink !== void 0) {
-      if (f.blink && !c.blinkOn && t - c.lastFire >= 0.25) {
+      if (f.blink && !c.blinkOn) {
+        c.blinkStart = t;
+        c.blinkFired = false;
+      }
+      if (c.longBlink) {
+        if (f.blink && !c.blinkFired && t - c.blinkStart >= 0.4) {
+          c.fire++;
+          c.lastFire = t;
+          c.used.blink++;
+          c.blinkFired = true;
+        }
+      } else if (f.blink && !c.blinkOn && t - c.lastFire >= 0.25) {
         c.fire++;
         c.lastFire = t;
         c.used.blink++;
@@ -281,19 +323,34 @@
       }
     }
     if (f.expression && f.expression.conf >= CONF && f.expression.stable && FORMS[f.expression.name]) {
+      const n = f.expression.name;
       c.used.expression++;
-      if (c.form !== f.expression.name) {
-        c.form = f.expression.name;
-        c.formSince = t;
-      }
       c.lastExpr = t;
+      if (n === c.form) {
+        c.cand = null;
+        c.seenForms[n] = true;
+      } else if (c.cand !== n) {
+        c.cand = n;
+        c.candSince = t;
+      }
+      if (c.cand === n && t - c.candSince >= c.formHold) {
+        c.form = n;
+        c.formSince = t;
+        c.cand = null;
+        c.seenForms[n] = true;
+      }
     } else if (t - c.lastExpr > 3 && c.form !== "neutral") {
       c.form = "neutral";
       c.formSince = t;
+      c.cand = null;
     }
     return c;
   }
   function tick(c, dt) {
+    if (!c.bpm) {
+      if (c.shieldCharge < 1) c.shieldCharge = clamp(c.shieldCharge + (c.calm > 0.5 ? dt / 8 : -dt / 30), 0, 1);
+      return 0;
+    }
     c.heartPhase += dt * c.bpm / 60;
     const beats = Math.floor(c.heartPhase);
     c.heartPhase -= beats;
@@ -308,12 +365,15 @@
     let s = seed >>> 0;
     return () => (s = s * 1664525 + 1013904223 >>> 0) / 2 ** 32;
   }
-  function createGame({ mode = "battle", seed = 7 } = {}) {
+  var ZEN_SESSION = 120;
+  function createGame({ mode = "battle", seed = 7, waitForSignal = false } = {}) {
     return {
       mode,
       rand: rng(seed),
       t: 0,
+      flightT: 0,
       over: false,
+      waitForSignal,
       dragon: { x: 360, y: H / 2, hp: 3, maxHp: 5, inv: 0, roll: 0, shield: false, heal: 0, trail: [] },
       shots: [],
       enemies: [],
@@ -371,17 +431,24 @@
     g.events = [];
     const d2 = g.dragon;
     g.stats.heartbeats += tick(c, dt);
+    for (const k in c.seenForms) g.stats.forms[k] = true;
     if (g.form !== c.form) {
       g.form = c.form;
-      g.stats.forms[c.form] = true;
       g.events.push({ type: "form", form: c.form });
+    }
+    const ready = !g.waitForSignal || c.live;
+    if (ready) g.flightT += dt;
+    if (g.mode === "zen" && g.flightT >= ZEN_SESSION) {
+      g.over = true;
+      g.events.push({ type: "over" });
+      return g;
     }
     const slow = c.zen ? 0.55 : 1, fast = g.form === "surprise" ? 1.35 : 1;
     const wdt = dt * slow * fast;
     g.t += dt;
     if (c.zen) g.stats.zenS += dt;
     if (c.calm > 0.5) g.stats.calmS += dt;
-    const ty = H / 2 - c.lift * H * 0.38, tx = 360 + c.yaw * 240;
+    const ty = Math.max(200, Math.min(H - 150, H / 2 - c.lift * H * 0.36)), tx = 360 + c.yaw * 240;
     d2.y += (ty - d2.y) * Math.min(1, dt * 3.2);
     d2.x += (tx - d2.x) * Math.min(1, dt * 2.5);
     d2.trail.unshift({ x: d2.x, y: d2.y });
@@ -428,11 +495,11 @@
       }
     }
     if (g.form === "disgust" && g.t % 0.15 < dt) g.venom.push({ x: d2.x - 40, y: d2.y, life: 3 });
-    if (g.mode === "battle") {
+    if (g.mode === "battle" && ready) {
       g.spawnT -= wdt;
       if (g.spawnT <= 0) {
         const big = g.rand() < Math.min(0.25, 0.04 + g.t / 600);
-        g.enemies.push({ x: W + 60, y: 120 + g.rand() * (H - 240), vx: -(220 + g.rand() * 120 + g.t * 1.5), phase: g.rand() * 6, big, hp: big ? 5 : 1 });
+        g.enemies.push({ x: W + 60, y: 190 + g.rand() * (H - 360), vx: -(220 + g.rand() * 120 + g.t * 1.5), phase: g.rand() * 6, big, hp: big ? 5 : 1 });
         g.spawnT = Math.max(0.35, 1.6 - g.t / 90) * (0.6 + g.rand() * 0.8);
       }
       g.boltT -= wdt;
@@ -443,7 +510,7 @@
     }
     g.lanternT -= wdt;
     if (g.lanternT <= 0) {
-      g.lanterns.push({ x: W + 40, y: 140 + g.rand() * (H - 280), vx: -160 });
+      g.lanterns.push({ x: W + 40, y: 200 + g.rand() * (H - 360), vx: -160 });
       g.lanternT = g.mode === "zen" ? 1.1 : 3.5;
     }
     for (const s of g.shots) {
@@ -1144,8 +1211,8 @@
 
   // app/renderer/app.js
   var $ = (s) => document.querySelector(s);
-  function mountGame({ sources }) {
-    const st = { lang: navigator.language?.startsWith("pt") ? "pt" : "en", running: false, handle: null, raf: 0 };
+  function mountGame({ sources, apk = null }) {
+    const st = { lang: navigator.language?.startsWith("pt") ? "pt" : "en", running: false, handle: null, raf: 0, longBlink: localStorage.getItem("longBlink") === "1" };
     const t = (k) => T[st.lang][k];
     const audio = createAudio();
     const renderer = createRenderer($("#stage"));
@@ -1156,7 +1223,6 @@
       document.documentElement.lang = st.lang === "pt" ? "pt-BR" : "en";
       $("#btn-lang").textContent = t("lang");
       $("#btn-sound").textContent = (audio.on ? "\u{1F50A} " : "\u{1F507} ") + t("sound");
-      $("#wellness").textContent = t("wellness");
       $("#rotate-msg").textContent = t("rotate");
     }
     function legend() {
@@ -1183,9 +1249,16 @@
               </div>
             </section>`).join("")}
         </div>
+        ${!kinds.includes("camera") && apk ? `<p class="apk">\u{1F4F1} ${t("apk_line")} <a href="${apk}">${t("apk_link")}</a></p>` : ""}
+        <label class="opt"><input type="checkbox" id="longblink" ${st.longBlink ? "checked" : ""}> ${t("long_blink")}</label>
         <h3>${t("how")}</h3>
         ${legend()}
+        <p class="fine">${t("wellness")}</p>
       </div>`;
+      $("#longblink").addEventListener("change", (e) => {
+        st.longBlink = e.target.checked;
+        localStorage.setItem("longBlink", st.longBlink ? "1" : "0");
+      });
       $("#overlay").querySelectorAll(".go").forEach((b) => b.addEventListener("click", () => {
         const mode = b.closest(".mode").dataset.mode, src = b.dataset.src;
         src === "camera" ? consent(mode) : play(mode, src);
@@ -1198,6 +1271,7 @@
         <h2>\u{1F4F7} ${t("consent_title")}</h2>
         <p>${t("consent_body")}</p>
         <p class="tip">${t("consent_tip")}</p>
+        <p class="fine">${t("wellness")}</p>
         ${sources.camera?.needsKey?.() ? `<label class="key">${t("key_label")}<input id="key" type="password" autocomplete="off" spellcheck="false" placeholder="${t("key_hint")}"></label>` : ""}
         <div class="row"><button class="go primary" id="yes">${t("consent_yes")}</button><button class="go" id="no">${t("consent_no")}</button></div>
       </div>`;
@@ -1226,13 +1300,14 @@
       if (srcKind !== "camera") st.noteT = setTimeout(() => {
         $("#note").textContent = "";
       }, 9e3);
-      const g = createGame({ mode, seed: Date.now() % 1e5 }), c = createControls();
+      const g = createGame({ mode, seed: Date.now() % 1e5, waitForSignal: srcKind === "camera" }), c = createControls({ longBlink: st.longBlink });
       st.game = g;
       st.c = c;
       st.lastSig = {};
       buildStrip();
       try {
         st.handle = await sources[srcKind].start({
+          video: srcKind === "replay" ? $("#pipv") : null,
           onFrame: (f, tt) => {
             const before = { ...c.used };
             feed(c, f, tt);
@@ -1243,6 +1318,11 @@
       } catch (e) {
         $("#note").textContent = String(e.message || e);
       }
+      const rep = srcKind === "replay";
+      $("#pip").hidden = !(rep && st.handle?.usingVideo);
+      $("#pipc").textContent = rep ? sources.replay.credit || "" : "";
+      $("#badge").hidden = !rep;
+      $("#badge").textContent = rep ? t("replay_badge") : "";
       st.running = true;
       let last = performance.now();
       const loop = (now) => {
@@ -1296,11 +1376,13 @@
         $("#v-" + k).textContent = text;
       };
       set("breath", c.lift > 0.2 ? "\u2191" : c.lift < -0.2 ? "\u2193" : "\xB7", Math.abs(c.lift) > 0.2);
-      set("rate", c.breathRate ? `${Math.round(c.breathRate)}/min` : "", c.zen);
-      set("pulse", `${Math.round(c.bpm)}`, c.heartPhase < 0.15);
-      set("wave", "", c.heartGlow > 0.7);
-      set("hrv", `${Math.round(c.shieldCharge * 100)}%`, g.dragon.shield);
-      set("eda", c.storm > 0.05 ? `${Math.round(c.storm * 100)}%` : "", c.storm > 0.35);
+      const wait = (k) => !c.used[k];
+      set("rate", wait("rate") ? "\u2026" : `${Math.round(c.breathRate)}/min`, c.zen);
+      set("pulse", wait("pulse") ? "\u2026" : `${Math.round(c.bpm)}`, c.bpm && c.heartPhase < 0.15);
+      set("wave", wait("wave") ? "\u2026" : "", c.heartGlow > 0.7);
+      set("hrv", wait("hrv") ? "\u2026" : `${Math.round(c.shieldCharge * 100)}%`, g.dragon.shield);
+      set("eda", wait("eda") ? "\u2026" : c.storm > 0.05 ? `${Math.round(c.storm * 100)}%` : "", c.storm > 0.35);
+      if (g.waitForSignal && !c.live) $("#note").textContent = t("warming");
       set("blink", `${g.stats.fireballs}`, fresh("blink", 300));
       set("talking", c.flame ? "\u{1F525}" : "", c.flame);
       set("mouth", `${g.stats.roars}`, fresh("mouth", 600));
@@ -1308,23 +1390,29 @@
       set("expression", form.name[st.lang], g.form !== "neutral");
       $("#sig-expression .vl").style.color = form.color;
     }
-    async function end(g) {
+    async function end(g, c) {
       st.running = false;
       await stop();
-      const s = g.stats, row = (n, k) => `<div class="stat"><b>${Math.round(n).toLocaleString()}</b><span>${t(k)}</span></div>`;
+      const loc = st.lang === "pt" ? "pt-BR" : "en-US";
+      const s = g.stats, row = (n, k, unit = "") => `<div class="stat"><b>${Math.round(n).toLocaleString(loc)}${unit}</b><span>${t(k)}</span></div>`;
+      const got = SIGNALS.filter((k) => c.used[k] > 0);
       $("#overlay").hidden = false;
       $("#overlay").innerHTML = `
       <div class="panel end">
         <h2>${t("flight")}</h2>
         <p class="big">${g.score.toLocaleString()} <small>${t("points")}</small></p>
         <div class="stats">
-          ${row(s.kills, "s_kills")}${row(s.fireballs, "s_fireballs")}${row(s.roars, "s_roars")}${row(s.flameS, "s_flame")}
-          ${row(s.zenS, "s_zen")}${row(s.calmS, "s_calm")}${row(s.heartbeats, "s_beats")}${row(s.lanterns, "s_lanterns")}${row(s.rolls, "s_rolls")}
+          ${g.mode === "battle" ? row(s.kills, "s_kills") : ""}${row(s.fireballs, "s_fireballs")}${row(s.roars, "s_roars")}${row(s.flameS, "s_flame", " s")}
+          ${row(s.zenS, "s_zen", " s")}${row(s.calmS, "s_calm", " s")}${row(s.heartbeats, "s_beats")}${row(s.lanterns, "s_lanterns")}${row(s.rolls, "s_rolls")}
         </div>
+        <h3>${t("signals_got")} \xB7 ${got.length}/${SIGNALS.length}</h3>
+        <ul class="sigs">${SIGNALS.map((k) => `<li class="${c.used[k] ? "y" : "n"}"><span aria-hidden="true">${ICONS[k]}</span> ${t("sig")[k][0]} <b>${c.used[k] ? "\u2713" : t("not_read")}</b></li>`).join("")}</ul>
         <h3>${t("forms_used")}</h3>
-        <div class="forms">${Object.keys(FORMS).map((k) => `<span class="chip ${s.forms[k] ? "got" : ""}" style="--c:${FORMS[k].color}">${FORMS[k].name[st.lang]}</span>`).join("")}</div>
+        <div class="forms">${Object.keys(FORMS).map((k) => `<span class="chip ${s.forms[k] ? "got" : ""}" data-form="${k}">${FORMS[k].name[st.lang]}</span>`).join("")}</div>
         <div class="row"><button class="go primary" id="again">${t("again")}</button><button class="go" id="menu">${t("menu")}</button></div>
       </div>`;
+      document.querySelectorAll(".chip[data-form]").forEach((el) => el.style.setProperty("--c", FORMS[el.dataset.form].color));
+      if (g.mode === "zen") $(".end h2").textContent = t("zen_done");
       $("#again").addEventListener("click", () => play(g.mode, st.lastSrc));
       $("#menu").addEventListener("click", menu);
       $("#again").focus();
@@ -1333,6 +1421,8 @@
       cancelAnimationFrame(st.raf);
       st.running = false;
       audio.flame(false);
+      $("#pip").hidden = true;
+      $("#badge").hidden = true;
       const h = st.handle;
       st.handle = null;
       if (h) await h.stop().catch(() => {
@@ -1464,28 +1554,59 @@
       }
     };
   }
-  function replaySource(session) {
+  function replaySource(session, { videoUrl = null, credit = "" } = {}) {
     return {
       kind: "replay",
-      async start({ onFrame }) {
-        const lead = session.frames[0]?.t || 0;
-        let t0 = performance.now(), i = 0, stopped = false;
+      videoUrl,
+      credit,
+      async start({ onFrame, video = null }) {
+        const lead = session.frames[0]?.t || 0, end = session.frames[session.frames.length - 1]?.t || lead;
+        let t0 = performance.now(), i = 0, stopped = false, offset = 0, useVideo = false;
+        if (video && videoUrl) {
+          video.src = video.canPlayType('video/mp4; codecs="avc1.42E01E"') ? videoUrl : videoUrl.replace(/\.mp4$/, ".webm");
+          video.muted = true;
+          video.playsInline = true;
+          video.hidden = false;
+          try {
+            await new Promise((ok, no) => {
+              video.onloadedmetadata = ok;
+              video.onerror = no;
+            });
+            await video.play();
+            useVideo = true;
+          } catch {
+            video.hidden = true;
+          }
+        }
+        const restart = () => {
+          offset += end - lead + 0.5;
+          i = 0;
+          t0 = performance.now();
+          if (useVideo) {
+            video.currentTime = 0;
+            video.play().catch(() => {
+            });
+          }
+        };
         const loop = () => {
           if (stopped) return;
-          const t = lead + (performance.now() - t0) / 1e3;
+          const t = useVideo ? lead + video.currentTime : lead + (performance.now() - t0) / 1e3;
           while (i < session.frames.length && session.frames[i].t <= t) {
-            onFrame(session.frames[i].frame, session.frames[i].t);
+            onFrame(session.frames[i].frame, session.frames[i].t + offset);
             i++;
           }
-          if (i >= session.frames.length) {
-            i = 0;
-            t0 = performance.now();
-          }
+          if (i >= session.frames.length || useVideo && video.ended) restart();
           setTimeout(loop, 16);
         };
         loop();
-        return { async stop() {
+        return { usingVideo: useVideo, async stop() {
           stopped = true;
+          if (video) {
+            video.pause();
+            video.hidden = true;
+            video.removeAttribute("src");
+            video.load();
+          }
         } };
       }
     };
@@ -1498,10 +1619,10 @@
       const r = await fetch("sessions/recorded.json");
       if (r.ok) {
         const s = await r.json();
-        if (s.frames?.length) sources.replay = replaySource(s);
+        if (s.frames?.length) sources.replay = replaySource(s, { videoUrl: "media/revoy_pip.mp4", credit: "David Revoy \xB7 CC BY 4.0" });
       }
     } catch {
     }
-    mountGame({ sources });
+    mountGame({ sources, apk: "breath-dragon.apk" });
   })();
 })();
