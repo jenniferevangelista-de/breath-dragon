@@ -1,5 +1,5 @@
 // Electron main process for Dragão do Fôlego.
-//  - hosts the SmartSpectra SDK through the package's IPC binding (frames stay on this computer)
+//  - hosts the SmartSpectra SDK through the package's IPC binding (the game itself keeps no frames)
 //  - hands the API key from the PRESAGE_API_KEY environment variable to our own page only, in memory
 //  - grants the camera (video only, never the microphone) to our own page only
 //  - no key: touch/keyboard play only, no camera, no SDK

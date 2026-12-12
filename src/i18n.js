@@ -26,6 +26,7 @@ export const T = {
     replay_note: "Voo gravado: números reais de uma sessão Presage, tocados de novo.",
     touch_note: "Modo dedo: seu dedo faz o papel do corpo. No computador, quem controla é a câmera.",
     wellness: "Jogo de bem-estar. Não é exame nem diagnóstico.",
+    rotate: "Deite o celular para voar",
   },
   en: {
     title: "Breath Dragon",
@@ -54,6 +55,7 @@ export const T = {
     replay_note: "Recorded flight: real numbers from a Presage session, played back.",
     touch_note: "Touch mode: your finger stands in for your body. On a computer, the camera flies it.",
     wellness: "A wellbeing game. Not a medical test or diagnosis.",
+    rotate: "Turn your phone sideways to fly",
   },
 };
 export const SIGNALS = ["breath", "rate", "pulse", "wave", "hrv", "eda", "blink", "talking", "mouth", "head", "expression"];

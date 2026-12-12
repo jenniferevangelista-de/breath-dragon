@@ -12,13 +12,14 @@ export function mountGame({ sources }) {
   const t = (k) => T[st.lang][k];
   const audio = createAudio();
   const renderer = createRenderer($("#stage"));
+  const upright = matchMedia("(orientation: portrait) and (max-width: 760px)");
   addEventListener("resize", renderer.resize); renderer.resize();
 
   function chrome() {
     document.documentElement.lang = st.lang === "pt" ? "pt-BR" : "en";
     $("#btn-lang").textContent = t("lang");
     $("#btn-sound").textContent = (audio.on ? "🔊 " : "🔇 ") + t("sound");
-    $("#wellness").textContent = t("wellness");
+    $("#wellness").textContent = t("wellness"); $("#rotate-msg").textContent = t("rotate");
   }
 
   function legend() {
@@ -27,7 +28,7 @@ export function mountGame({ sources }) {
 
   function menu() {
     stop();
-    $("#hud").hidden = true;
+    $("#hud").hidden = true; renderer.resize();
     const kinds = Object.keys(sources);
     $("#overlay").hidden = false;
     $("#overlay").innerHTML = `
@@ -70,7 +71,7 @@ export function mountGame({ sources }) {
   async function play(mode, srcKind) {
     st.lastSrc = srcKind;
     audio.start();
-    $("#overlay").hidden = true; $("#hud").hidden = false;
+    $("#overlay").hidden = true; $("#hud").hidden = false; renderer.resize();
     $("#note").textContent = srcKind === "touch" ? t("touch_help") : srcKind === "replay" ? t("replay_note") : t("reading");
     clearTimeout(st.noteT); if (srcKind !== "camera") st.noteT = setTimeout(() => { $("#note").textContent = ""; }, 9000);
     const g = createGame({ mode, seed: Date.now() % 100000 }), c = createControls();
@@ -91,6 +92,8 @@ export function mountGame({ sources }) {
     const loop = (now) => {
       if (!st.running) return;
       const dt = Math.min(0.05, (now - last) / 1000); last = now;
+      // a phone held upright shows the "turn sideways" card: hold the flight still until it lies down
+      if (upright.matches) { st.raf = requestAnimationFrame(loop); return; }
       const beatsBefore = g.stats.heartbeats;
       step(g, c, dt);
       for (let b = beatsBefore; b < g.stats.heartbeats; b++) audio.beat();

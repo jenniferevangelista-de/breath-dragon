@@ -16,7 +16,11 @@ export function createRenderer(canvas) {
     const dpr = Math.min(2, window.devicePixelRatio || 1);
     const box = canvas.getBoundingClientRect();
     canvas.width = Math.round(box.width * dpr); canvas.height = Math.round(box.height * dpr);
+    // keep the world clear of the signal strip at the bottom
+    const strip = document.querySelector("#strip");
+    view.pad = strip && strip.offsetParent !== null ? Math.round(strip.getBoundingClientRect().height * dpr) : 0;
   }
+  const view = { pad: 0 };
 
   function burst(x, y, color, n = 18, speed = 300) {
     for (let i = 0; i < n; i++) {
@@ -38,10 +42,13 @@ export function createRenderer(canvas) {
 
   function draw(g, c, dt) {
     events(g);
-    const sx = canvas.width / W, sy = canvas.height / H, s = Math.min(sx, sy);
+    const ch = canvas.height - view.pad;
+    const s = Math.min(canvas.width / W, ch / H);
     ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.fillStyle = INK; ctx.fillRect(0, 0, canvas.width, canvas.height);
-    const ox = (canvas.width - W * s) / 2, oy = (canvas.height - H * s) / 2;
+    const ox = (canvas.width - W * s) / 2, oy = Math.max(0, (ch - H * s) / 2);
+    // letterbox in the sky's own colours, so bars read as more night, not as frame
+    ctx.fillStyle = NIGHT; ctx.fillRect(0, 0, canvas.width, oy + H * s * 0.6);
+    ctx.fillStyle = INK; ctx.fillRect(0, oy + H * s * 0.6, canvas.width, canvas.height);
     const shake = fx.shake > 0 ? (Math.random() - 0.5) * 18 * fx.shake : 0;
     ctx.setTransform(s, 0, 0, s, ox + shake, oy + shake);
     fx.shake = Math.max(0, fx.shake - dt); fx.flash = Math.max(0, fx.flash - dt);

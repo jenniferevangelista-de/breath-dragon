@@ -76,4 +76,23 @@ button { font: inherit; color: inherit; cursor: pointer; }
   #strip { grid-template-columns: repeat(6, 1fr); } .sig .nm { display: none; } .sig { grid-template-columns: auto auto; }
   #hud .top { padding-right: 150px; } #form { display: none; } #note { bottom: 112px; font-size: 12px; }
 }
+/* phones: the sky is wide, so ask for landscape while flying */
+#rotate { display: none; }
+@media (orientation: portrait) and (max-width: 760px) {
+  #hud:not([hidden]) ~ #rotate { display: grid; place-content: center; justify-items: center; gap: 14px; position: fixed; inset: 0; z-index: 4;
+    background: rgba(18,15,46,.92); text-align: center; padding: 30px; }
+  #rotate .phone { font-size: 64px; animation: turn 1.6s ease-in-out infinite; }
+  #rotate p { font-family: var(--slab); font-size: 22px; max-width: 18ch; margin: 0; }
+}
+@keyframes turn { 0%, 30% { transform: rotate(0); } 60%, 100% { transform: rotate(-90deg); } }
+/* short landscape screens (phones lying down): one thin strip, small HUD */
+@media (max-height: 520px) {
+  #strip { grid-template-columns: repeat(11, 1fr); gap: 2px; padding: 3px 4px calc(3px + env(safe-area-inset-bottom)); border-top-width: 2px; }
+  .sig { grid-template-columns: auto auto; padding: 2px 3px; column-gap: 3px; } .sig .nm { display: none; }
+  .sig .ic { font-size: 14px; grid-row: auto; } .sig .vl { font-size: 11px; align-self: center; }
+  #hud .top { padding: 6px 10px 0; padding-right: 170px; } .mid { font-size: 24px; }
+  #form { font-size: 14px; } .tools { top: 6px; right: 6px; } .tools button { padding: 3px 7px; font-size: 12px; }
+  #note { bottom: 38px; font-size: 11px; }
+}
+@media (prefers-reduced-motion: reduce) { #rotate .phone { animation: none; } }
 @media (prefers-reduced-motion: reduce) { .go:hover { transform: none; } .sig { transition: none; } }
