@@ -7,6 +7,7 @@ Breath Dragon is an arcade game where every signal the [Presage SmartSpectra SDK
 ![Zen Glide: a blue Rain dragon gliding past festa junina balloons](docs/zen.png)
 
 🎮 **Play in the browser (touch or keyboard stands in for the body):** https://jenniferevangelista-de.github.io/breath-dragon/
+📱 **Android app with the real camera (Android 9+, arm64):** https://jenniferevangelista-de.github.io/breath-dragon/breath-dragon.apk
 🎥 **Demo video:** VIDEO_LINK
 
 ## Every signal is a control
@@ -61,7 +62,8 @@ The end screen shows **what your body did**: blinks that became fireballs, heart
 
 ## What it doesn't do
 
-- The browser version can't use the SDK (it ships for Node/Electron only). In the browser, touch or a recorded real session stands in for the body.
+- The browser version can't use the SDK (Presage ships for Node/Electron, Android and iOS, not the browser). In the browser, touch or a recorded real session stands in for the body; on a phone, use the Android app.
+- No iPhone build yet: installing outside the App Store needs an Apple developer account.
 - Face expressions need good light and one face in view. If confidence is low, the dragon stays in its last form and falls back to Jade after 3 seconds.
 - EDA and HRV need 35 to 60 seconds of reading before they appear, so the storm and shield wake up later in a flight.
 
@@ -69,12 +71,21 @@ The end screen shows **what your body did**: blinks that became fireballs, heart
 
 ```bash
 npm install
-npm test                       # 17 tests: controls and game rules
+npm test                       # 18 tests: controls, game rules, Android payload
 PRESAGE_API_KEY=... npm start  # desktop app with the camera
 node scripts/build.js --web    # browser build in web/ (touch + recorded flight)
 ```
 
 A free API key is available at https://physiology.presagetech.com.
+
+### The Android app
+
+`android/` wraps the same game page in a WebView and runs the **Presage SmartSpectra Android SDK 3.5.0** natively on the front camera. Each metrics payload is converted to JSON (`MetricsJson.kt`) in exactly the shape `src/signals.js` reads, so desktop and phone share one game. A Kotlin unit test writes that JSON to `tests/fixtures/android-metrics.json`, and a JS test checks the game reads every signal from it. The player pastes their Presage key once; it stays in the app's private storage on that phone.
+
+```bash
+node scripts/build.js --mobile          # the page, into android/app/src/main/assets/web
+cd android && ./gradlew assembleRelease # needs the Android SDK (compileSdk 36)
+```
 
 ### Recording a real flight for the web demo
 
