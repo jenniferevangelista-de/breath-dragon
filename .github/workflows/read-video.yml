@@ -5,7 +5,7 @@ on:
     inputs:
       video:
         description: "Video path in the repo"
-        default: "video/face.mp4"
+        default: "video/revoy_cc_by.mp4"
 jobs:
   read:
     runs-on: ubuntu-latest

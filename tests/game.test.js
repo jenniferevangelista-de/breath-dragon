@@ -31,12 +31,12 @@ test("talking breathes a flame that burns what is close in front", () => {
 });
 
 test("happy doubles points; the ghost form passes through enemies", () => {
-  const g = createGame(), c = createControls();
+  const g = createGame(), c = createControls({ formHold: 0 });
   feed(c, { expression: { name: "happy", conf: 90, stable: true } }, 0);
   g.enemies.push({ x: 700, y: g.dragon.y, vx: 0, phase: 0, big: false, hp: 1 });
   feed(c, { blink: true }, 0.1); run(g, c, 0.6);
   assert.equal(g.score, 200);
-  const h = createGame(), k = createControls();
+  const h = createGame(), k = createControls({ formHold: 0 });
   feed(k, { expression: { name: "fear", conf: 90, stable: true } }, 0);
   h.enemies.push({ x: h.dragon.x, y: h.dragon.y, vx: 0, phase: 0, big: false, hp: 1 });
   run(h, k, 0.2);
@@ -44,7 +44,7 @@ test("happy doubles points; the ghost form passes through enemies", () => {
 });
 
 test("the shield takes one hit for you", () => {
-  const g = createGame(), c = createControls();
+  const g = createGame(), c = createControls({ formHold: 0 });
   c.shieldCharge = 1; step(g, c, 1 / 60);
   assert.equal(g.dragon.shield, true);
   g.enemies.push({ x: g.dragon.x, y: g.dragon.y, vx: 0, phase: 0, big: false, hp: 1 });
@@ -60,10 +60,24 @@ test("three hits and the flight ends", () => {
 
 test("zen mode has no enemies, only lanterns, and slow breathing doubles them", () => {
   const g = createGame({ mode: "zen" }), c = createControls();
-  feed(c, { breathRate: 6, breathConf: 90 }, 0);
-  run(g, c, 30, (t) => feed(c, { breathTrace: [{ v: Math.sin(t) }] }, t));
+  run(g, c, 30, (t) => feed(c, { breathTrace: [{ v: Math.sin(t) }], ...(Math.round(t * 60) % 300 === 0 ? { breathRate: 6, breathConf: 90 } : {}) }, t));
   assert.equal(g.enemies.length + g.stats.kills, 0);
-  assert.ok(g.stats.zenS > 29);
+  assert.ok(g.stats.zenS > 15);
+});
+
+test("a zen session ends after two minutes with a summary", () => {
+  const g = createGame({ mode: "zen" }), c = createControls();
+  run(g, c, 125, (t) => feed(c, { breathTrace: [{ v: Math.sin(t) }] }, t));
+  assert.equal(g.over, true);
+});
+
+test("with a camera, nothing attacks before the first reading arrives", () => {
+  const g = createGame({ waitForSignal: true }), c = createControls();
+  run(g, c, 20, () => {});
+  assert.equal(g.enemies.length, 0); assert.equal(g.dragon.hp, 3);
+  feed(c, { blink: false }, 20);
+  run(g, c, 20, () => {});
+  assert.ok(g.enemies.length + g.stats.kills > 0);
 });
 
 test("the storm only throws lightning while it is gathering", () => {

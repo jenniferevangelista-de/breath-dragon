@@ -65,22 +65,30 @@ export function touchSource(el) {
 }
 
 /** Plays a recorded session: [{t, frame}] with the same frames the camera source gives. */
-export function replaySource(session) {
+export function replaySource(session, { videoUrl = null, credit = "" } = {}) {
   return {
-    kind: "replay",
-    async start({ onFrame }) {
+    kind: "replay", videoUrl, credit,
+    async start({ onFrame, video = null }) {
       // Start at the first recorded frame: the SDK needs some warm-up seconds before it sends anything.
-      const lead = session.frames[0]?.t || 0;
-      let t0 = performance.now(), i = 0, stopped = false;
+      // With the source video on screen, the clock IS the video, so the face and the dragon move together.
+      const lead = session.frames[0]?.t || 0, end = session.frames[session.frames.length - 1]?.t || lead;
+      let t0 = performance.now(), i = 0, stopped = false, offset = 0, useVideo = false;
+      if (video && videoUrl) {
+        // H.264 where the browser has it (Safari, Chrome on phones), VP9 WebM elsewhere
+        video.src = video.canPlayType('video/mp4; codecs="avc1.42E01E"') ? videoUrl : videoUrl.replace(/\.mp4$/, ".webm"); video.muted = true; video.playsInline = true; video.hidden = false;
+        // the clip is cut to start at the first recorded frame, so no seeking is needed (works on any host)
+        try { await new Promise((ok, no) => { video.onloadedmetadata = ok; video.onerror = no; }); await video.play(); useVideo = true; } catch { video.hidden = true; }
+      }
+      const restart = () => { offset += end - lead + 0.5; i = 0; t0 = performance.now(); if (useVideo) { video.currentTime = 0; video.play().catch(() => {}); } };
       const loop = () => {
         if (stopped) return;
-        const t = lead + (performance.now() - t0) / 1000;
-        while (i < session.frames.length && session.frames[i].t <= t) { onFrame(session.frames[i].frame, session.frames[i].t); i++; }
-        if (i >= session.frames.length) { i = 0; t0 = performance.now(); }   // loop the recording
+        const t = useVideo ? lead + video.currentTime : lead + (performance.now() - t0) / 1000;
+        while (i < session.frames.length && session.frames[i].t <= t) { onFrame(session.frames[i].frame, session.frames[i].t + offset); i++; }
+        if (i >= session.frames.length || (useVideo && video.ended)) restart();   // loop the recording
         setTimeout(loop, 16);
       };
       loop();
-      return { async stop() { stopped = true; } };
+      return { usingVideo: useVideo, async stop() { stopped = true; if (video) { video.pause(); video.hidden = true; video.removeAttribute("src"); video.load(); } } };
     },
   };
 }

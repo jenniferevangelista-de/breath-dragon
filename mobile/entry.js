@@ -9,7 +9,7 @@ import { nativeSource } from "../app/renderer/native.js";
   if (window.DragonNative) sources.camera = nativeSource({ onStatus: (code, hint) => note(hint) });
   try {
     const r = await fetch("sessions/recorded.json");
-    if (r.ok) { const s = await r.json(); if (s.frames?.length) sources.replay = replaySource(s); }
+    if (r.ok) { const s = await r.json(); if (s.frames?.length) sources.replay = replaySource(s, { videoUrl: "media/revoy_pip.mp4", credit: "David Revoy · CC BY 4.0" }); }
   } catch {}
   mountGame({ sources });
 })();

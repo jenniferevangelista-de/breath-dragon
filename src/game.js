@@ -10,9 +10,11 @@ export function rng(seed = 7) {
   return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 2 ** 32);
 }
 
-export function createGame({ mode = "battle", seed = 7 } = {}) {
+export const ZEN_SESSION = 120;   // a Zen Glide session is two minutes, then a calm summary
+
+export function createGame({ mode = "battle", seed = 7, waitForSignal = false } = {}) {
   return {
-    mode, rand: rng(seed), t: 0, over: false,
+    mode, rand: rng(seed), t: 0, flightT: 0, over: false, waitForSignal,
     dragon: { x: 360, y: H / 2, hp: 3, maxHp: 5, inv: 0, roll: 0, shield: false, heal: 0, trail: [] },
     shots: [], enemies: [], lanterns: [], bolts: [], venom: [], waves: [],
     seen: { fire: 0, roar: 0, barrel: 0 }, form: "neutral",
@@ -53,7 +55,12 @@ export function step(g, c, dt) {
   g.events = [];
   const d = g.dragon;
   g.stats.heartbeats += tick(c, dt);
-  if (g.form !== c.form) { g.form = c.form; g.stats.forms[c.form] = true; g.events.push({ type: "form", form: c.form }); }
+  for (const k in c.seenForms) g.stats.forms[k] = true;
+  if (g.form !== c.form) { g.form = c.form; g.events.push({ type: "form", form: c.form }); }
+  // warm-up: with a camera, nothing attacks until the first reading arrives (the SDK needs a few seconds)
+  const ready = !g.waitForSignal || c.live;
+  if (ready) g.flightT += dt;
+  if (g.mode === "zen" && g.flightT >= ZEN_SESSION) { g.over = true; g.events.push({ type: "over" }); return g; }
   const slow = c.zen ? 0.55 : 1, fast = g.form === "surprise" ? 1.35 : 1;
   const wdt = dt * slow * fast;
   g.t += dt;
@@ -90,7 +97,7 @@ export function step(g, c, dt) {
   if (g.form === "disgust" && g.t % 0.15 < dt) g.venom.push({ x: d.x - 40, y: d.y, life: 3 });
 
   // spawning
-  if (g.mode === "battle") {
+  if (g.mode === "battle" && ready) {
     g.spawnT -= wdt;
     if (g.spawnT <= 0) {
       const big = g.rand() < Math.min(0.25, 0.04 + g.t / 600);

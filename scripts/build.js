@@ -13,6 +13,7 @@ if (process.argv.includes("--web")) {
   await build({ ...common, entryPoints: ["web/entry.js"], outfile: "web/dist/app.js", platform: "browser", format: "iife" });
   cpSync("app/renderer/styles.css", "web/dist/styles.css"); fonts("web/dist/fonts");
   if (existsSync("sessions/recorded.json")) { mkdirSync("web/sessions", { recursive: true }); cpSync("sessions/recorded.json", "web/sessions/recorded.json"); }
+  mkdirSync("web/media", { recursive: true }); cpSync("video/revoy_pip.mp4", "web/media/revoy_pip.mp4"); cpSync("video/revoy_pip.webm", "web/media/revoy_pip.webm");
   writeFileSync("web/index.html", readFileSync("app/renderer/index.html", "utf8")
     .replace('href="styles.css"', 'href="dist/styles.css"').replace('src="../../dist/desktop.js"', 'src="dist/app.js"')
     .replace(" media-src 'self' blob: mediastream:;", ""));
@@ -24,6 +25,7 @@ if (process.argv.includes("--web")) {
   await build({ ...common, entryPoints: ["mobile/entry.js"], outfile: out + "/dist/app.js", platform: "browser", format: "iife" });
   cpSync("app/renderer/styles.css", out + "/dist/styles.css"); fonts(out + "/dist/fonts");
   if (existsSync("sessions/recorded.json")) { mkdirSync(out + "/sessions", { recursive: true }); cpSync("sessions/recorded.json", out + "/sessions/recorded.json"); }
+  mkdirSync(out + "/media", { recursive: true }); cpSync("video/revoy_pip.mp4", out + "/media/revoy_pip.mp4"); cpSync("video/revoy_pip.webm", out + "/media/revoy_pip.webm");
   writeFileSync(out + "/index.html", readFileSync("app/renderer/index.html", "utf8")
     .replace('href="styles.css"', 'href="dist/styles.css"').replace('src="../../dist/desktop.js"', 'src="dist/app.js"')
     .replace(" media-src 'self' blob: mediastream:;", ""));

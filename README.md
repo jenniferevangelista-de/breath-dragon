@@ -17,10 +17,10 @@ Breath Dragon is an arcade game where every signal the [Presage SmartSpectra SDK
 | Presage signal | What it does in the game |
 |---|---|
 | 🫁 Breathing trace | Breathe in to climb, breathe out to glide down |
-| 🌙 Breathing rate | 8 breaths a minute or slower turns on **Zen Glide**: double balloons, soft music |
-| ❤️ Pulse rate | Each heartbeat beats the wings and the zabumba drum |
+| 🌙 Breathing rate | 8 breaths a minute or slower, held for 8 seconds while not talking, turns on **slow wings**: slow motion, double balloons |
+| ❤️ Pulse rate | Each heartbeat beats the wings and the zabumba drum. Before the first pulse reading there is no beat at all: nothing is invented |
 | 〰️ Pulse wave | The dragon's heart glows with your own pulse wave |
-| 🛡️ HRV (RMSSD) | A calm heart rhythm charges the shield |
+| 🛡️ HRV (RMSSD) | A steady pulse rhythm charges the shield |
 | ⛈️ EDA trace | When arousal climbs, a storm rolls in with lightning |
 | 👁️ Blink | Fireball |
 | 🗣️ Talking | Flame stream for as long as you talk |
@@ -43,31 +43,33 @@ Your face picks one of **8 forms**:
 
 Two modes:
 - **Battle:** ink-blot worries fly at you. Scare them off.
-- **Zen Glide:** no enemies. Breathe slowly and collect balloons. Built for anyone who can breathe and blink but can't hold a controller.
+- **Zen Glide:** a two-minute session with no enemies. Breathe slowly and collect balloons, then see a calm summary. Built for anyone who can breathe and blink but can't hold a controller.
 
-The end screen shows **what your body did**: blinks that became fireballs, heartbeats that became drum hits, seconds of slow breathing, forms your face woke up.
+The end screen shows **what your body did**: blinks that became fireballs, heartbeats that became drum hits, seconds of slow breathing, forms your face woke up, and **which of the 11 signals actually arrived** this flight (a signal the SDK never sent is shown as "not read", not faked).
 
 ## Accessibility and wellbeing
 
 - **Hands free.** The full game is playable with breath, blinks and face alone: for people with limited hand movement, tremor, or just tired hands.
-- **Calm is a power, not a test.** Slow breathing and a calm heart rhythm give you the shield and Zen Glide. Nothing punishes a fast heartbeat; it just makes the drum louder.
+- **Calm is a power, not a test.** Slow breathing and a steady pulse rhythm give you slow wings and the shield. Nothing punishes a fast heartbeat; it just makes the drum louder.
+- **Long-blink option.** Everyone blinks without meaning to. Turn on *Long blink* in the menu and only a deliberate half-second blink fires, so involuntary blinks never count as a move.
+- **Fair start.** With the camera, no worry attacks until the SDK sends its first reading (about 15 seconds), and an expression must be held for 1.5 seconds to change the dragon's form, so a passing flicker doesn't.
 - Large type (Atkinson Hyperlegible), high contrast, sound on/off, Portuguese and English.
 - Touch and keyboard modes so anyone can try it without a camera.
 
 ## Consent and data handling
 
 - The camera turns on only after a consent screen, in the desktop or Android app. The web page never asks for it.
-- Breath Dragon keeps **no images and no video**. Camera frames are handed to the SmartSpectra SDK inside the app, which uses your API key and Presage's authenticated channel. Presage's public documentation does not say where frames are processed, so this project does not claim on-device processing. SDK telemetry is turned off (`enableTelemetry: false`); see Presage's [Telemetry and Privacy](https://smartspectra.presagetech.com/docs/telemetry-and-privacy) page for the SDK's own requests and retention.
+- Breath Dragon keeps **no images and no video**. Camera frames are handed to the SmartSpectra SDK inside the app, which authenticates with **your own** Presage API key over Presage's channel. On Android the key you paste is kept in the app's private storage on that phone only; uninstalling the app (or clearing its data) deletes it, and a rejected key is deleted automatically. Presage's public documentation does not say where frames are processed, so this project does not claim on-device processing. SDK telemetry is turned off (`enableTelemetry: false`); see Presage's [Telemetry and Privacy](https://smartspectra.presagetech.com/docs/telemetry-and-privacy) page for the SDK's own requests and retention.
 - The game keeps only the numbers it needs for the current flight, in memory. Nothing is saved when you close it.
-- The recorded flight in the web demo is **numbers only** (breathing, pulse, face points), read by a CI job from a 62-second CC BY 4.0 vlog excerpt by David Revoy (`video/CREDITS.md`). The game itself never stores or uploads video.
-- **This is a game, not a medical device.** It does not diagnose, measure health or detect stress. Numbers on screen are labelled as game signals.
+- The recorded flight in the web demo is **numbers** (breathing, pulse, face points) read by a CI job from a 62-second CC BY 4.0 vlog excerpt by David Revoy (`video/CREDITS.md`). The web page plays that same public clip in a corner, in sync, so you can see the face the numbers came from. The game itself never stores or uploads anyone's video.
+- **This is a game, not a medical device.** It does not diagnose, measure health or detect stress. EDA is shown as *arousal*, a game signal that brings weather, never as a stress reading.
 
 ## What it doesn't do
 
 - The browser version can't use the SDK (Presage ships for Node/Electron, Android and iOS, not the browser). In the browser, touch or a recorded real session stands in for the body; on a phone, use the Android app.
 - No iPhone build yet: installing outside the App Store needs an Apple developer account.
 - Face expressions need good light and one face in view. If confidence is low, the dragon stays in its last form and falls back to Jade after 3 seconds.
-- EDA and HRV need 35 to 60 seconds of reading before they appear, so the storm and shield wake up later in a flight.
+- EDA and HRV need 35 to 60 seconds of clean reading before they appear, so the storm and shield wake up later in a flight. In the 62-second recorded flight, HRV never arrived: the replay shows it as "…" (waiting) and the end screen says "not read".
 
 ## Run it
 
@@ -91,7 +93,7 @@ cd android && ./gradlew assembleRelease # needs the Android SDK (compileSdk 36)
 
 ### Recording a real flight for the web demo
 
-`.github/workflows/read-video.yml` reads `video/face.mp4` through the real SDK inside the real app (under Xvfb) and saves only the numbers to `sessions/recorded.json`. It needs the `PRESAGE_API_KEY` repository secret.
+`.github/workflows/read-video.yml` reads a video you choose (default `video/revoy_cc_by.mp4`) through the real SDK inside the real app (under Xvfb) and saves only the numbers to `sessions/recorded.json`. It needs the `PRESAGE_API_KEY` repository secret.
 
 ## How it's built
 

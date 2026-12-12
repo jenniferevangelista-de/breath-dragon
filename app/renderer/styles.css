@@ -16,7 +16,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 #self:not([src]):not(.on) { display: none; }
 
 /* the cordel cover: carved slab title on moon-paper, ink border cut like a woodblock */
-#overlay { position: fixed; inset: 0; display: grid; place-items: safe center; padding: 18px; background: rgba(18,15,46,.72); overflow: auto; }
+#overlay { position: fixed; inset: 0; display: grid; place-items: safe center; padding: 58px 18px 18px; background: rgba(18,15,46,.72); overflow: auto; }
 #overlay[hidden] { display: none; }
 .panel { width: min(960px, 100%); background: var(--paper); color: var(--ink); padding: 34px 38px 30px; border: 6px solid var(--ink);
   box-shadow: 0 0 0 3px var(--paper), 0 0 0 9px var(--ink), 14px 18px 0 9px rgba(0,0,0,.35); }
@@ -61,15 +61,27 @@ button { font: inherit; color: inherit; cursor: pointer; }
   background: var(--ink); border-top: 3px solid var(--paper); }
 .sig { display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; column-gap: 6px; padding: 4px 6px; opacity: .45; border: 2px solid transparent; transition: opacity .2s; }
 .sig.live { opacity: 1; } .sig.on { border-color: var(--gold); background: rgba(255,207,63,.12); }
-.sig .ic { grid-row: span 2; font-size: 20px; align-self: center; } .sig .nm { font-size: 12px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sig .ic { grid-row: span 2; font-size: 20px; align-self: center; } .sig .nm { font-size: 12px; font-weight: 700; line-height: 1.15; overflow-wrap: anywhere; hyphens: auto; }
 .sig .vl { font-family: var(--slab); font-size: 15px; min-height: 1.1em; }
 #note { position: fixed; left: 50%; transform: translateX(-50%); bottom: 82px; margin: 0; max-width: min(880px, 92vw); text-align: center; font-size: 14px; color: var(--paper);
   background: rgba(18,15,46,.75); padding: 6px 12px; pointer-events: none; }
 #note:empty { display: none; }
 .tools { position: fixed; top: 10px; right: 10px; display: flex; gap: 6px; z-index: 5; }
 .tools button { background: var(--ink); border: 2px solid var(--paper); padding: 6px 10px; font-size: 14px; }
-.wellness { position: fixed; left: 10px; top: 52px; margin: 0; font-size: 12px; opacity: .6; pointer-events: none; }
-#hud:not([hidden]) ~ .wellness { display: none; }
+.wellness { display: none; }
+.panel .fine { font-size: 14px; opacity: .75; margin: 18px 0 0; }
+.panel .apk { font-weight: 700; margin: 16px 0 0; } .panel .apk a { color: var(--urucum); }
+.opt { display: flex; gap: 10px; align-items: flex-start; margin: 16px 0 0; font-size: 16px; line-height: 1.4; cursor: pointer; }
+.opt input { width: 22px; height: 22px; margin: 1px 0 0; accent-color: var(--ink); flex: none; }
+.got { list-style: none; padding: 0; margin: 0 0 18px; display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 4px 14px; font-size: 15px; }
+.got li.n { opacity: .45; } .got b { font-weight: 700; }
+/* the recorded flight: the real face the numbers came from, beside the dragon */
+#pip { position: fixed; right: 12px; top: 58px; margin: 0; width: 170px; border: 3px solid var(--paper); background: var(--ink); z-index: 3; box-shadow: 6px 6px 0 rgba(0,0,0,.4); }
+#pip[hidden] { display: none; } #pip video { display: block; width: 100%; } #pip figcaption { font-size: 11px; padding: 3px 6px; opacity: .8; }
+#badge { position: fixed; left: 50%; transform: translateX(-50%); top: 58px; margin: 0; background: var(--urucum); color: var(--paper); font-weight: 700; font-size: 13px;
+  padding: 5px 12px; border: 2px solid var(--ink); z-index: 3; pointer-events: none; max-width: 60vw; text-align: center; }
+#badge { top: 112px; }
+#badge[hidden] { display: none; }
 
 @media (max-width: 760px) {
   .modes { grid-template-columns: 1fr; } .panel { padding: 22px 18px; }
@@ -91,10 +103,11 @@ button { font: inherit; color: inherit; cursor: pointer; }
   .sig { grid-template-columns: auto auto; padding: 2px 3px; column-gap: 3px; } .sig .nm { display: none; }
   .sig .ic { font-size: 14px; grid-row: auto; } .sig .vl { font-size: 11px; align-self: center; }
   #hud .top { padding: 6px 10px 0; padding-right: 170px; } .mid { font-size: 24px; }
+  #pip { width: 110px; top: 40px; } #badge { top: 46px; font-size: 11px; padding: 3px 8px; }
   #form { font-size: 14px; } .tools { top: 6px; right: 6px; } .tools button { padding: 3px 7px; font-size: 12px; }
   #note { bottom: 38px; font-size: 11px; }
   /* menus and the consent card scroll instead of being cut off */
-  #overlay { padding: 8px 8px 8px 8px; } .panel { padding: 16px 20px; border-width: 4px; }
+  #overlay { padding: 40px 8px 8px 8px; } .panel { padding: 16px 20px; border-width: 4px; }
   .panel h1 { font-size: 30px; margin-bottom: 4px; } .panel h2 { font-size: 24px; margin: 0 0 6px; } .panel p { font-size: 14px; margin: 0 0 8px; }
   .wellness { display: none; }
 }

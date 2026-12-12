@@ -7,8 +7,8 @@ import { createAudio } from "./audio.js";
 
 const $ = (s) => document.querySelector(s);
 
-export function mountGame({ sources }) {
-  const st = { lang: navigator.language?.startsWith("pt") ? "pt" : "en", running: false, handle: null, raf: 0 };
+export function mountGame({ sources, apk = null }) {
+  const st = { lang: navigator.language?.startsWith("pt") ? "pt" : "en", running: false, handle: null, raf: 0, longBlink: localStorage.getItem("longBlink") === "1" };
   const t = (k) => T[st.lang][k];
   const audio = createAudio();
   const renderer = createRenderer($("#stage"));
@@ -19,7 +19,7 @@ export function mountGame({ sources }) {
     document.documentElement.lang = st.lang === "pt" ? "pt-BR" : "en";
     $("#btn-lang").textContent = t("lang");
     $("#btn-sound").textContent = (audio.on ? "🔊 " : "🔇 ") + t("sound");
-    $("#wellness").textContent = t("wellness"); $("#rotate-msg").textContent = t("rotate");
+    $("#rotate-msg").textContent = t("rotate");
   }
 
   function legend() {
@@ -46,9 +46,13 @@ export function mountGame({ sources }) {
               </div>
             </section>`).join("")}
         </div>
+        ${!kinds.includes("camera") && apk ? `<p class="apk">📱 ${t("apk_line")} <a href="${apk}">${t("apk_link")}</a></p>` : ""}
+        <label class="opt"><input type="checkbox" id="longblink" ${st.longBlink ? "checked" : ""}> ${t("long_blink")}</label>
         <h3>${t("how")}</h3>
         ${legend()}
+        <p class="fine">${t("wellness")}</p>
       </div>`;
+    $("#longblink").addEventListener("change", (e) => { st.longBlink = e.target.checked; localStorage.setItem("longBlink", st.longBlink ? "1" : "0"); });
     $("#overlay").querySelectorAll(".go").forEach((b) => b.addEventListener("click", () => {
       const mode = b.closest(".mode").dataset.mode, src = b.dataset.src;
       src === "camera" ? consent(mode) : play(mode, src);
@@ -62,6 +66,7 @@ export function mountGame({ sources }) {
         <h2>📷 ${t("consent_title")}</h2>
         <p>${t("consent_body")}</p>
         <p class="tip">${t("consent_tip")}</p>
+        <p class="fine">${t("wellness")}</p>
         ${sources.camera?.needsKey?.() ? `<label class="key">${t("key_label")}<input id="key" type="password" autocomplete="off" spellcheck="false" placeholder="${t("key_hint")}"></label>` : ""}
         <div class="row"><button class="go primary" id="yes">${t("consent_yes")}</button><button class="go" id="no">${t("consent_no")}</button></div>
       </div>`;
@@ -80,11 +85,12 @@ export function mountGame({ sources }) {
     $("#overlay").hidden = true; $("#hud").hidden = false; renderer.resize();
     $("#note").textContent = srcKind === "touch" ? t("touch_help") : srcKind === "replay" ? t("replay_note") : t("reading");
     clearTimeout(st.noteT); if (srcKind !== "camera") st.noteT = setTimeout(() => { $("#note").textContent = ""; }, 9000);
-    const g = createGame({ mode, seed: Date.now() % 100000 }), c = createControls();
+    const g = createGame({ mode, seed: Date.now() % 100000, waitForSignal: srcKind === "camera" }), c = createControls({ longBlink: st.longBlink });
     st.game = g; st.c = c; st.lastSig = {};
     buildStrip();
     try {
       st.handle = await sources[srcKind].start({
+        video: srcKind === "replay" ? $("#pipv") : null,
         onFrame: (f, tt) => {
           const before = { ...c.used };
           feed(c, f, tt);
@@ -93,6 +99,9 @@ export function mountGame({ sources }) {
         },
       });
     } catch (e) { $("#note").textContent = String(e.message || e); }
+    const rep = srcKind === "replay";
+    $("#pip").hidden = !(rep && st.handle?.usingVideo); $("#pipc").textContent = rep ? sources.replay.credit || "" : "";
+    $("#badge").hidden = !rep; $("#badge").textContent = rep ? t("replay_badge") : "";
     st.running = true;
     let last = performance.now();
     const loop = (now) => {
@@ -138,11 +147,14 @@ export function mountGame({ sources }) {
     const now = performance.now(), fresh = (k, ms = 600) => now - (st.lastSig[k] ?? -1e9) < ms;
     const set = (k, text, on) => { const el = $("#sig-" + k); if (!el) return; el.classList.toggle("live", fresh(k, 1500)); el.classList.toggle("on", !!on); $("#v-" + k).textContent = text; };
     set("breath", c.lift > 0.2 ? "↑" : c.lift < -0.2 ? "↓" : "·", Math.abs(c.lift) > 0.2);
-    set("rate", c.breathRate ? `${Math.round(c.breathRate)}/min` : "", c.zen);
-    set("pulse", `${Math.round(c.bpm)}`, c.heartPhase < 0.15);
-    set("wave", "", c.heartGlow > 0.7);
-    set("hrv", `${Math.round(c.shieldCharge * 100)}%`, g.dragon.shield);
-    set("eda", c.storm > 0.05 ? `${Math.round(c.storm * 100)}%` : "", c.storm > 0.35);
+    // a signal the SDK hasn't sent yet shows "…" (waiting), never a made-up number
+    const wait = (k) => !c.used[k];
+    set("rate", wait("rate") ? "…" : `${Math.round(c.breathRate)}/min`, c.zen);
+    set("pulse", wait("pulse") ? "…" : `${Math.round(c.bpm)}`, c.bpm && c.heartPhase < 0.15);
+    set("wave", wait("wave") ? "…" : "", c.heartGlow > 0.7);
+    set("hrv", wait("hrv") ? "…" : `${Math.round(c.shieldCharge * 100)}%`, g.dragon.shield);
+    set("eda", wait("eda") ? "…" : c.storm > 0.05 ? `${Math.round(c.storm * 100)}%` : "", c.storm > 0.35);
+    if (g.waitForSignal && !c.live) $("#note").textContent = t("warming");
     set("blink", `${g.stats.fireballs}`, fresh("blink", 300));
     set("talking", c.flame ? "🔥" : "", c.flame);
     set("mouth", `${g.stats.roars}`, fresh("mouth", 600));
@@ -151,22 +163,27 @@ export function mountGame({ sources }) {
     $("#sig-expression .vl").style.color = form.color;
   }
 
-  async function end(g) {
+  async function end(g, c) {
     st.running = false; await stop();
-    const s = g.stats, row = (n, k) => `<div class="stat"><b>${Math.round(n).toLocaleString()}</b><span>${t(k)}</span></div>`;
+    const loc = st.lang === "pt" ? "pt-BR" : "en-US";
+    const s = g.stats, row = (n, k, unit = "") => `<div class="stat"><b>${Math.round(n).toLocaleString(loc)}${unit}</b><span>${t(k)}</span></div>`;
+    const got = SIGNALS.filter((k) => c.used[k] > 0);
     $("#overlay").hidden = false;
     $("#overlay").innerHTML = `
       <div class="panel end">
         <h2>${t("flight")}</h2>
         <p class="big">${g.score.toLocaleString()} <small>${t("points")}</small></p>
         <div class="stats">
-          ${row(s.kills, "s_kills")}${row(s.fireballs, "s_fireballs")}${row(s.roars, "s_roars")}${row(s.flameS, "s_flame")}
-          ${row(s.zenS, "s_zen")}${row(s.calmS, "s_calm")}${row(s.heartbeats, "s_beats")}${row(s.lanterns, "s_lanterns")}${row(s.rolls, "s_rolls")}
+          ${g.mode === "battle" ? row(s.kills, "s_kills") : ""}${row(s.fireballs, "s_fireballs")}${row(s.roars, "s_roars")}${row(s.flameS, "s_flame", " s")}
+          ${row(s.zenS, "s_zen", " s")}${row(s.calmS, "s_calm", " s")}${row(s.heartbeats, "s_beats")}${row(s.lanterns, "s_lanterns")}${row(s.rolls, "s_rolls")}
         </div>
+        <h3>${t("signals_got")} · ${got.length}/${SIGNALS.length}</h3>
+        <ul class="got">${SIGNALS.map((k) => `<li class="${c.used[k] ? "y" : "n"}"><span aria-hidden="true">${ICONS[k]}</span> ${t("sig")[k][0]} <b>${c.used[k] ? "✓" : t("not_read")}</b></li>`).join("")}</ul>
         <h3>${t("forms_used")}</h3>
         <div class="forms">${Object.keys(FORMS).map((k) => `<span class="chip ${s.forms[k] ? "got" : ""}" style="--c:${FORMS[k].color}">${FORMS[k].name[st.lang]}</span>`).join("")}</div>
         <div class="row"><button class="go primary" id="again">${t("again")}</button><button class="go" id="menu">${t("menu")}</button></div>
       </div>`;
+    if (g.mode === "zen") $(".end h2").textContent = t("zen_done");
     $("#again").addEventListener("click", () => play(g.mode, st.lastSrc));
     $("#menu").addEventListener("click", menu);
     $("#again").focus();
@@ -175,6 +192,7 @@ export function mountGame({ sources }) {
   async function stop() {
     cancelAnimationFrame(st.raf); st.running = false;
     audio.flame(false);
+    $("#pip").hidden = true; $("#badge").hidden = true;
     const h = st.handle; st.handle = null;
     if (h) await h.stop().catch(() => {});
   }

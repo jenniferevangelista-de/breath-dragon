@@ -1,8 +1,8 @@
 // Every SmartSpectra signal becomes one dragon control. Pure and stateful: feed frames, read controls.
 //
 //   breathing trace     -> altitude          (breathe in: rise, breathe out: glide down)
-//   breathing rate      -> Zen Glide         (8 breaths a minute or slower: slow motion, double points)
-//   pulse rate          -> wing beat + drum  (the music's tempo IS your heart)
+//   breathing rate      -> Slow Wings        (8 a minute or slower, held 8 s and not while talking: slow motion, double lantern points)
+//   pulse rate          -> wing beat + drum  (the music's tempo IS your heart; no pulse read yet: no beat at all)
 //   pulse wave          -> the dragon's glowing heart, beat by beat
 //   HRV (RMSSD)         -> Calm Shield       (steadier heart rhythm charges it)
 //   EDA proxy           -> the storm         (rising arousal gathers thunderclouds; calming clears them)
@@ -26,20 +26,20 @@ export const FORMS = {
   contempt: { color: "#a36bff", name: { pt: "Eclipse", en: "Eclipse" }, power: { pt: "tiros teleguiados", en: "homing shots" } },
 };
 
-export function createControls({ invertBreath = false } = {}) {
+export function createControls({ invertBreath = false, longBlink = false, formHold = 1.5 } = {}) {
   return {
-    invertBreath,
+    invertBreath, longBlink, formHold, live: false,
     t: 0,
     trace: [], lift: 0,
-    breathRate: null, zen: false,
-    bpm: 72, heartPhase: 0, wave: [], heartGlow: 0,
+    breathRate: null, zen: false, rates: [], lastTalk: -9,
+    bpm: null, heartPhase: 0, wave: [], heartGlow: 0,
     calm: 0, shieldCharge: 0,
     eda: [], storm: 0,
-    blinkOn: false, lastFire: -9, fire: 0,
+    blinkOn: false, blinkStart: 0, blinkFired: false, lastFire: -9, fire: 0,
     talking: false, flame: false,
     mouth: 0, mouthOpen: false, lastRoar: -9, roar: 0,
     yaw: 0, roll: 0, rolling: false, lastRoll: -9, barrel: 0,
-    form: "neutral", formSince: 0, lastExpr: -9,
+    form: "neutral", formSince: 0, lastExpr: -9, cand: null, candSince: 0, seenForms: {},
     used: { breath: 0, rate: 0, pulse: 0, wave: 0, hrv: 0, eda: 0, blink: 0, talking: 0, mouth: 0, head: 0, expression: 0 },
   };
 }
@@ -55,6 +55,8 @@ const keep = (arr, tMin) => { while (arr.length && arr[0].t < tMin) arr.shift();
  */
 export function feed(c, f, t) {
   c.t = t;
+  if (f && Object.keys(f).length) c.live = true;
+  if (f.talking) c.lastTalk = t;
   if (f.breathTrace?.length) {
     c.used.breath++;
     for (const p of f.breathTrace) c.trace.push({ t, v: c.invertBreath ? -p.v : p.v });
@@ -63,9 +65,14 @@ export function feed(c, f, t) {
     const now = c.trace[c.trace.length - 1].v;
     c.lift = hi - lo > 1e-9 ? clamp(((now - lo) / (hi - lo)) * 2 - 1, -1, 1) : 0;
   }
-  if (Number.isFinite(f.breathRate) && (f.breathConf ?? 0) >= CONF) {
-    c.used.rate++; c.breathRate = f.breathRate; c.zen = f.breathRate <= 8;
+  // Breathing rate is only trusted when it holds: two or more confident readings over 8 s or more, all slow,
+  // and none taken while talking (talking breaks the breathing pattern the rate is read from).
+  if (Number.isFinite(f.breathRate) && (f.breathConf ?? 0) >= CONF && t - c.lastTalk > 3) {
+    c.used.rate++; c.breathRate = f.breathRate;
+    c.rates.push({ t, v: f.breathRate }); keep(c.rates, t - 15);
   }
+  keep(c.rates, t - 15);
+  c.zen = t - c.lastTalk > 3 && c.rates.length >= 2 && c.rates[c.rates.length - 1].t - c.rates[0].t >= 8 && c.rates.every((r) => r.v <= 8);
   if (Number.isFinite(f.pulse) && (f.pulseConf ?? 0) >= CONF) { c.used.pulse++; c.bpm = clamp(f.pulse, 40, 160); }
   if (f.pulseWave?.length) {
     c.used.wave++;
@@ -89,7 +96,11 @@ export function feed(c, f, t) {
     }
   }
   if (f.blink !== undefined) {
-    if (f.blink && !c.blinkOn && t - c.lastFire >= 0.25) { c.fire++; c.lastFire = t; c.used.blink++; }
+    if (f.blink && !c.blinkOn) { c.blinkStart = t; c.blinkFired = false; }
+    if (c.longBlink) {
+      // accessibility: only a deliberate blink (eyes closed 0.4 s) fires, so ordinary blinking doesn't
+      if (f.blink && !c.blinkFired && t - c.blinkStart >= 0.4) { c.fire++; c.lastFire = t; c.used.blink++; c.blinkFired = true; }
+    } else if (f.blink && !c.blinkOn && t - c.lastFire >= 0.25) { c.fire++; c.lastFire = t; c.used.blink++; }
     c.blinkOn = f.blink;
   }
   if (f.talking !== undefined) { c.talking = f.talking; c.flame = f.talking; if (f.talking) c.used.talking++; }
@@ -107,15 +118,18 @@ export function feed(c, f, t) {
     }
   }
   if (f.expression && f.expression.conf >= CONF && f.expression.stable && FORMS[f.expression.name]) {
-    c.used.expression++;
-    if (c.form !== f.expression.name) { c.form = f.expression.name; c.formSince = t; }
-    c.lastExpr = t;
-  } else if (t - c.lastExpr > 3 && c.form !== "neutral") { c.form = "neutral"; c.formSince = t; }
+    const n = f.expression.name;
+    c.used.expression++; c.lastExpr = t;
+    if (n === c.form) { c.cand = null; c.seenForms[n] = true; }
+    else if (c.cand !== n) { c.cand = n; c.candSince = t; }
+    if (c.cand === n && t - c.candSince >= c.formHold) { c.form = n; c.formSince = t; c.cand = null; c.seenForms[n] = true; }   // a face held 1.5 s, not a flicker
+  } else if (t - c.lastExpr > 3 && c.form !== "neutral") { c.form = "neutral"; c.formSince = t; c.cand = null; }
   return c;
 }
 
 /** Advance time-only things (heartbeat, shield charge). Returns the number of heartbeats in this step. */
 export function tick(c, dt) {
+  if (!c.bpm) { if (c.shieldCharge < 1) c.shieldCharge = clamp(c.shieldCharge + (c.calm > 0.5 ? dt / 8 : -dt / 30), 0, 1); return 0; }
   c.heartPhase += (dt * c.bpm) / 60;
   const beats = Math.floor(c.heartPhase);
   c.heartPhase -= beats;

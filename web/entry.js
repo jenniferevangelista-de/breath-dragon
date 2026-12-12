@@ -6,7 +6,7 @@ import { touchSource, replaySource } from "../app/renderer/sources.js";
   const sources = { touch: touchSource(document.querySelector("#stage")) };
   try {
     const r = await fetch("sessions/recorded.json");
-    if (r.ok) { const s = await r.json(); if (s.frames?.length) sources.replay = replaySource(s); }
+    if (r.ok) { const s = await r.json(); if (s.frames?.length) sources.replay = replaySource(s, { videoUrl: "media/revoy_pip.mp4", credit: "David Revoy · CC BY 4.0" }); }
   } catch {}
-  mountGame({ sources });
+  mountGame({ sources, apk: "breath-dragon.apk" });
 })();
