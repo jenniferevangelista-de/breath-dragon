@@ -203,14 +203,21 @@ export function createRenderer(canvas) {
   function balloon(x, y, t) {
     // a festa junina paper balloon
     ctx.save(); ctx.translate(x, y + Math.sin(t * 2 + x / 100) * 6);
-    ctx.fillStyle = "rgba(255,211,107,0.25)"; circle(0, 0, 44); ctx.fill();
+    const glow = ctx.createRadialGradient(0, 4, 4, 0, 4, 58);
+    glow.addColorStop(0, "rgba(255,211,107,0.55)"); glow.addColorStop(1, "rgba(255,211,107,0)");
+    ctx.fillStyle = glow; circle(0, 4, 58); ctx.fill();
+    // diamond-shaped balão junino: four paper panels, ink seams
     const cols = [URUCUM, "#ffd36b", "#4da3ff", "#3ddc97"];
+    const top = -34, mid = -6, bot = 26, half = 26;
     for (let i = 0; i < 4; i++) {
+      const a = -half + (i * half) / 2, b = -half + ((i + 1) * half) / 2;
       ctx.fillStyle = cols[i]; ctx.beginPath();
-      ctx.moveTo(-26 + i * 13, -26); ctx.lineTo(-13 + i * 13, -26); ctx.lineTo(-8 + i * 5, 22); ctx.lineTo(-14 + i * 5, 22); ctx.fill();
+      ctx.moveTo(a * 0.25, top); ctx.lineTo(b * 0.25, top); ctx.lineTo(b, mid); ctx.lineTo(b * 0.35, bot); ctx.lineTo(a * 0.35, bot); ctx.lineTo(a, mid); ctx.closePath(); ctx.fill();
     }
-    ctx.strokeStyle = INK; ctx.lineWidth = 3; ctx.strokeRect(-26, -30, 52, 6);
-    ctx.fillStyle = "#ffd36b"; circle(0, 30, 6 + Math.sin(t * 20) * 1.5); ctx.fill();
+    ctx.strokeStyle = INK; ctx.lineWidth = 3; ctx.beginPath();
+    ctx.moveTo(-half * 0.25, top); ctx.lineTo(half * 0.25, top); ctx.lineTo(half, mid); ctx.lineTo(half * 0.35, bot); ctx.lineTo(-half * 0.35, bot); ctx.lineTo(-half, mid); ctx.closePath(); ctx.stroke();
+    ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(-half, mid); ctx.lineTo(half, mid); ctx.stroke();
+    ctx.fillStyle = "#fff3c4"; circle(0, bot + 6, 5 + Math.sin(t * 20) * 1.5); ctx.fill();
     ctx.restore();
   }
 

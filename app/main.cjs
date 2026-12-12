@@ -45,7 +45,7 @@ app.whenReady().then(() => {
     const fs = require('node:fs');
     fs.mkdirSync(path.dirname(path.resolve(OUT)), { recursive: true });
     fs.writeFileSync(path.resolve(OUT), JSON.stringify(data));
-    console.log('saved', OUT, data.error || `${(data.samples || []).length} samples`);
+    console.log('saved', OUT, data.error || `${(data.frames || []).length} frames`);
     setTimeout(() => app.exit(data.error ? 1 : 0), 200);
     return true;
   });
