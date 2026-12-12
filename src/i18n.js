@@ -27,6 +27,7 @@ export const T = {
     touch_note: "Modo dedo: seu dedo faz o papel do corpo. No computador, quem controla é a câmera.",
     wellness: "Jogo de bem-estar. Não é exame nem diagnóstico.",
     rotate: "Deite o celular para voar",
+    key_label: "Sua chave da Presage (só na primeira vez, fica guardada neste celular)", key_hint: "cole a chave aqui",
   },
   en: {
     title: "Breath Dragon",
@@ -56,6 +57,7 @@ export const T = {
     touch_note: "Touch mode: your finger stands in for your body. On a computer, the camera flies it.",
     wellness: "A wellbeing game. Not a medical test or diagnosis.",
     rotate: "Turn your phone sideways to fly",
+    key_label: "Your Presage API key (first time only, kept on this phone)", key_hint: "paste the key here",
   },
 };
 export const SIGNALS = ["breath", "rate", "pulse", "wave", "hrv", "eda", "blink", "talking", "mouth", "head", "expression"];

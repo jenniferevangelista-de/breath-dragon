@@ -1,0 +1,10 @@
+<resources>
+    <style name="Dragon" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/ink</item>
+        <item name="android:statusBarColor">@color/ink</item>
+        <item name="android:navigationBarColor">@color/ink</item>
+    </style>
+    <color name="ink">#120F2E</color>
+    <color name="paper">#F3E6C4</color>
+    <color name="urucum">#E2462B</color>
+</resources>

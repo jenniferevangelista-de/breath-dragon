@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- a moon and a curled dragon, woodcut style -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <path android:fillColor="#F3E6C4" android:pathData="M54,24 a30,30 0 1,0 0.1,0z" />
+    <path android:strokeColor="#3DDC97" android:strokeWidth="9" android:strokeLineCap="round"
+        android:pathData="M30,70 C40,50 60,84 72,62 C80,48 66,38 58,46" />
+    <path android:fillColor="#3DDC97" android:pathData="M56,40 l12,-2 l-4,8 z" />
+    <path android:fillColor="#E2462B" android:pathData="M68,40 l10,-4 l-4,7 z" />
+</vector>

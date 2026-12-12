@@ -16,7 +16,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 #self:not([src]):not(.on) { display: none; }
 
 /* the cordel cover: carved slab title on moon-paper, ink border cut like a woodblock */
-#overlay { position: fixed; inset: 0; display: grid; place-items: center; padding: 18px; background: rgba(18,15,46,.72); overflow: auto; }
+#overlay { position: fixed; inset: 0; display: grid; place-items: safe center; padding: 18px; background: rgba(18,15,46,.72); overflow: auto; }
 #overlay[hidden] { display: none; }
 .panel { width: min(960px, 100%); background: var(--paper); color: var(--ink); padding: 34px 38px 30px; border: 6px solid var(--ink);
   box-shadow: 0 0 0 3px var(--paper), 0 0 0 9px var(--ink), 14px 18px 0 9px rgba(0,0,0,.35); }
@@ -93,6 +93,13 @@ button { font: inherit; color: inherit; cursor: pointer; }
   #hud .top { padding: 6px 10px 0; padding-right: 170px; } .mid { font-size: 24px; }
   #form { font-size: 14px; } .tools { top: 6px; right: 6px; } .tools button { padding: 3px 7px; font-size: 12px; }
   #note { bottom: 38px; font-size: 11px; }
+  /* menus and the consent card scroll instead of being cut off */
+  #overlay { padding: 8px 8px 8px 8px; } .panel { padding: 16px 20px; border-width: 4px; }
+  .panel h1 { font-size: 30px; margin-bottom: 4px; } .panel h2 { font-size: 24px; margin: 0 0 6px; } .panel p { font-size: 14px; margin: 0 0 8px; }
+  .wellness { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { #rotate .phone { animation: none; } }
 @media (prefers-reduced-motion: reduce) { .go:hover { transform: none; } .sig { transition: none; } }
+
+.key { display: grid; gap: 6px; margin: 4px 0 14px; font-size: 14px; }
+.key input { font: inherit; font-size: 16px; padding: 10px 12px; background: var(--paper); color: var(--ink); border: 3px solid var(--ink); }

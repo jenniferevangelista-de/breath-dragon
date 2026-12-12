@@ -61,9 +61,14 @@ export function mountGame({ sources }) {
       <div class="panel consent">
         <h2>📷 ${t("consent_title")}</h2>
         <p>${t("consent_body")}</p>
+        ${sources.camera?.needsKey?.() ? `<label class="key">${t("key_label")}<input id="key" type="password" autocomplete="off" spellcheck="false" placeholder="${t("key_hint")}"></label>` : ""}
         <div class="row"><button class="go primary" id="yes">${t("consent_yes")}</button><button class="go" id="no">${t("consent_no")}</button></div>
       </div>`;
-    $("#yes").addEventListener("click", () => play(mode, "camera"));
+    $("#yes").addEventListener("click", () => {
+      const k = $("#key");
+      if (k) { if (!k.value.trim()) { k.focus(); return; } sources.camera.setKey(k.value); }
+      play(mode, "camera");
+    });
     $("#no").addEventListener("click", menu);
     $("#yes").focus();
   }
