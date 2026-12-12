@@ -58,6 +58,8 @@ export async function readVideo(url) {
     frames.push({ t: Math.round(video.currentTime * 1000) / 1000, frame: toFrame(m) });
   });
   sdk.on("error", (code, message) => errors.push(`${code}: ${message}`));
+  const status = {};  // how often each validation code came back (face not found, too dark, ...)
+  sdk.on("validationStatus", (code) => { status[code] = (status[code] || 0) + 1; });
   sdk.useMediaStream(canvas.captureStream(30));
   await video.play();
   video.requestVideoFrameCallback(pump);
@@ -65,5 +67,5 @@ export async function readVideo(url) {
   await new Promise((r) => { video.onended = r; });
   drawing = false;
   await sdk.stop().catch(() => {}); sdk.destroy();
-  return { video: url.split("/").pop(), seconds: video.duration, metrics: METRICS, frames, errors };
+  return { video: url.split("/").pop(), seconds: video.duration, metrics: METRICS, frames, errors, status };
 }
