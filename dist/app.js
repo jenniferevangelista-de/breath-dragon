@@ -1468,10 +1468,11 @@
     return {
       kind: "replay",
       async start({ onFrame }) {
+        const lead = session.frames[0]?.t || 0;
         let t0 = performance.now(), i = 0, stopped = false;
         const loop = () => {
           if (stopped) return;
-          const t = (performance.now() - t0) / 1e3;
+          const t = lead + (performance.now() - t0) / 1e3;
           while (i < session.frames.length && session.frames[i].t <= t) {
             onFrame(session.frames[i].frame, session.frames[i].t);
             i++;
