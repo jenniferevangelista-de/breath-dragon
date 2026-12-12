@@ -14,18 +14,20 @@ Most camera-vitals demos put a number on screen. I wanted the opposite: a game w
 
 You are a long, eastern-style dragon gliding over a woodcut night above Rio de Janeiro: Sugarloaf Mountain, the cable car, festa junina paper balloons. Ink-blot "worries" fly at you. You fight them with your face.
 
-![A real person on the left, the dragon flying on the numbers Presage read from him on the right](https://jenniferevangelista-de.github.io/breath-dragon/media/flight.gif)
+![The dragon flying on numbers Presage read from a real person, whose face plays in the corner](https://jenniferevangelista-de.github.io/breath-dragon/media/flight.gif)
 
 ## Demo
 
-🎥 **Demo video (1:22):** https://jenniferevangelista-de.github.io/breath-dragon/media/breath-dragon-demo.mp4
+🎥 **Demo video (1:56, narrated):** https://jenniferevangelista-de.github.io/breath-dragon/media/breath-dragon-demo.mp4
 
-The flight in the video is real. I ran the SmartSpectra SDK on a recorded vlog of a real person (David Revoy, [CC BY 4.0](https://archive.org/details/vlog-pepper-carrot-book-4-is-now-available)), kept only the numbers it returned, and replayed them into the game. Left: the person. Right: the dragon flying on what the SDK read from him.
+The flight in the video is real. I ran the SmartSpectra SDK on a recorded vlog of a real person (David Revoy, [CC BY 4.0](https://archive.org/details/vlog-pepper-carrot-book-4-is-now-available)), kept only the numbers it returned, and replayed them into the game. The person plays in the corner, in sync, so you can match each blink to its fireball.
 
 🎮 Play in the browser: https://jenniferevangelista-de.github.io/breath-dragon/
-(The SDK has no browser build, so the web page flies with touch or keyboard, or replays that real recorded flight: press ▶ Watch.)
+(The SDK has no browser build, so the web page flies with touch or keyboard, or replays that real recorded flight beside its source video: press ▶ Watch a recorded flight.)
 
 📱 Android app with the real front camera (Android 9+): https://jenniferevangelista-de.github.io/breath-dragon/breath-dragon.apk. You paste your own Presage key once.
+
+![End screen: what your body did, and which of the 11 signals actually arrived](https://jenniferevangelista-de.github.io/breath-dragon/media/endscreen.png)
 
 ## Code
 
