@@ -97,10 +97,13 @@ class MainActivity : ComponentActivity() {
         web.loadUrl("https://appassets.androidplatform.net/assets/web/index.html")
     }
 
+    /** The key pasted on this phone, else the one baked into a personal build. */
+    private fun key(): String = prefs.getString("key", null)?.takeIf { it.isNotBlank() } ?: BuildConfig.PRESAGE_KEY
+
     private fun dp(v: Float) = v * resources.displayMetrics.density
 
     inner class Bridge {
-        @JavascriptInterface fun getKey(): String = prefs.getString("key", "") ?: ""
+        @JavascriptInterface fun getKey(): String = key()
         @JavascriptInterface fun saveKey(key: String) { prefs.edit().putString("key", key.trim()).apply() }
         @JavascriptInterface fun start() = runOnUiThread {
             if (checkSelfPermission(Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) startSdk()
@@ -113,7 +116,7 @@ class MainActivity : ComponentActivity() {
         if (running || starting) return
         starting = true
         val sdk = SmartSpectraSdk.shared
-        sdk.config.apiKey = prefs.getString("key", "") ?: ""
+        sdk.config.apiKey = key()
         sdk.config.enableTelemetry = false
         sdk.config.imageOutputEnabled = false
         sdk.config.previewSurfaceProvider = preview.surfaceProvider

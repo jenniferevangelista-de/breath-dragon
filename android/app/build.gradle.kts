@@ -13,7 +13,12 @@ android {
         versionCode = 1
         versionName = "1.0"
         ndk { abiFilters += listOf("arm64-v8a") } // phones; keeps the APK small
+        // Personal builds only: CI can bake the owner's key in from a repository secret, so the
+        // phone never asks for it. Public builds leave it empty and the app asks once.
+        val key = (System.getenv("PRESAGE_API_KEY") ?: "").filter { it.isLetterOrDigit() || it == '-' || it == '_' || it == '.' }
+        buildConfigField("String", "PRESAGE_KEY", "\"$key\"")
     }
+    buildFeatures { buildConfig = true }
     buildTypes {
         release {
             isMinifyEnabled = false
