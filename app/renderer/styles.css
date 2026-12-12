@@ -103,3 +103,4 @@ button { font: inherit; color: inherit; cursor: pointer; }
 
 .key { display: grid; gap: 6px; margin: 4px 0 14px; font-size: 14px; }
 .key input { font: inherit; font-size: 16px; padding: 10px 12px; background: var(--paper); color: var(--ink); border: 3px solid var(--ink); }
+.panel .tip { font-weight: 700; }
