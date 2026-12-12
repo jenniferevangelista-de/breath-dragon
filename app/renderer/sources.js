@@ -69,10 +69,12 @@ export function replaySource(session) {
   return {
     kind: "replay",
     async start({ onFrame }) {
+      // Start at the first recorded frame: the SDK needs some warm-up seconds before it sends anything.
+      const lead = session.frames[0]?.t || 0;
       let t0 = performance.now(), i = 0, stopped = false;
       const loop = () => {
         if (stopped) return;
-        const t = (performance.now() - t0) / 1000;
+        const t = lead + (performance.now() - t0) / 1000;
         while (i < session.frames.length && session.frames[i].t <= t) { onFrame(session.frames[i].frame, session.frames[i].t); i++; }
         if (i >= session.frames.length) { i = 0; t0 = performance.now(); }   // loop the recording
         setTimeout(loop, 16);
