@@ -60,12 +60,14 @@ button { font: inherit; color: inherit; cursor: pointer; }
 #strip { position: fixed; left: 0; right: 0; bottom: 0; display: grid; grid-template-columns: repeat(11, 1fr); gap: 4px; padding: 6px 8px calc(8px + env(safe-area-inset-bottom));
   background: var(--ink); border-top: 3px solid var(--paper); }
 .sig { display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; column-gap: 6px; padding: 4px 6px; opacity: .45; border: 2px solid transparent; transition: opacity .2s; }
-.sig.live { opacity: 1; } .sig.on { border-color: var(--gold); background: rgba(255,207,63,.12); }
+.sig.live { opacity: 1; } .sig.sim .vl { color: #b8b0d8; } .sig.on { border-color: var(--gold); background: rgba(255,207,63,.12); }
 .sig .ic { grid-row: span 2; font-size: 20px; align-self: center; } .sig .nm { font-size: 12px; font-weight: 700; line-height: 1.15; overflow-wrap: anywhere; hyphens: auto; }
 .sig .vl { font-family: var(--slab); font-size: 15px; min-height: 1.1em; }
 #note { position: fixed; left: 50%; transform: translateX(-50%); bottom: 82px; margin: 0; max-width: min(880px, 92vw); text-align: center; font-size: 14px; color: var(--paper);
   background: rgba(18,15,46,.75); padding: 6px 12px; pointer-events: none; }
 #note:empty { display: none; }
+#hud.touchmode #note { top: 150px; bottom: auto; }
+.end { padding-top: 24px; } .end h2 { margin-bottom: 0; } .end .big { font-size: clamp(40px, 6vw, 72px); }
 .tools { position: fixed; top: 10px; right: 10px; display: flex; gap: 6px; z-index: 5; }
 .tools button { background: var(--ink); border: 2px solid var(--paper); padding: 6px 10px; font-size: 14px; }
 .wellness { display: none; }

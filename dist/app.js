@@ -3,7 +3,7 @@
   var T = {
     pt: {
       title: "Drag\xE3o do F\xF4lego",
-      tagline: "Voe com a respira\xE7\xE3o. Cuspa fogo piscando. Ruja abrindo a boca. Sem tocar em nada.",
+      tagline: "Voe com a respira\xE7\xE3o. Cuspa fogo piscando. Ruja abrindo a boca. Sem as m\xE3os durante o voo.",
       battle: "Batalha",
       battle_sub: "Espante as preocupa\xE7\xF5es que voam na sua dire\xE7\xE3o",
       zen: "Voo Zen",
@@ -11,7 +11,7 @@
       with_camera: "Jogar com a c\xE2mera",
       with_touch: "Jogar com o dedo",
       watch: "Ver um voo gravado",
-      touch_help: "Segure para inspirar e solte para expirar \xB7 toque \xE0 direita para soltar fogo \xB7 deslize para cima para rugir \xB7 dois dedos para a chama \xB7 teclas 1 a 8 mudam a express\xE3o",
+      touch_help: "Segure para inspirar e solte para expirar \xB7 toque \xE0 direita para soltar fogo \xB7 deslize para cima para rugir \xB7 dois dedos para a chama \xB7 teclas 1 a 8 mudam a express\xE3o \xB7 no modo dedo, ritmo e pulso s\xE3o simulados (sim)",
       consent_title: "Posso usar a c\xE2mera?",
       consent_body: "O SDK da Presage l\xEA sua respira\xE7\xE3o, seu pulso e seu rosto pela c\xE2mera. Este jogo n\xE3o grava nenhuma imagem nem v\xEDdeo, guarda s\xF3 os n\xFAmeros do voo atual e desliga a c\xE2mera quando o voo acaba. Isto \xE9 um jogo de bem-estar, n\xE3o um exame.",
       consent_tip: "\u{1F4D0} Apoie o celular a um bra\xE7o de dist\xE2ncia, com luz no rosto: a c\xE2mera precisa ver o rosto e o peito. Leva uns 15 segundos para o drag\xE3o sentir seu pulso e uns 30 para a respira\xE7\xE3o.",
@@ -40,6 +40,8 @@
       warming: "Lendo seu rosto\u2026 as preocupa\xE7\xF5es esperam at\xE9 chegar o primeiro sinal (uns 15 s).",
       signals_got: "Sinais que chegaram neste voo",
       not_read: "n\xE3o lido",
+      simulated: "simulado (modo dedo)",
+      rate_talking: "lido, ignorado (falando)",
       zen_done: "Voo Zen completo: 2 minutos",
       long_blink: "\u{1F441}\uFE0F Piscada longa: s\xF3 solta fogo se voc\xEA fechar os olhos por meio segundo (piscadas normais n\xE3o contam)",
       replay_badge: "\u25B6 VOO GRAVADO \xB7 n\xFAmeros reais da Presage lendo o v\xEDdeo ao lado",
@@ -67,7 +69,7 @@
     },
     en: {
       title: "Breath Dragon",
-      tagline: "Fly with your breath. Blink to breathe fire. Open your mouth to roar. Hands free.",
+      tagline: "Fly with your breath. Blink to breathe fire. Open your mouth to roar. No hands in flight.",
       battle: "Battle",
       battle_sub: "Scare off the worries flying at you",
       zen: "Zen Glide",
@@ -75,7 +77,7 @@
       with_camera: "Play with the camera",
       with_touch: "Play with touch",
       watch: "Watch a recorded flight",
-      touch_help: "Hold to breathe in and let go to breathe out \xB7 tap right to fire \xB7 swipe up to roar \xB7 two fingers for flame \xB7 keys 1 to 8 change the expression",
+      touch_help: "Hold to breathe in and let go to breathe out \xB7 tap right to fire \xB7 swipe up to roar \xB7 two fingers for flame \xB7 keys 1 to 8 change the expression \xB7 in touch mode, pace and pulse are simulated (sim)",
       consent_title: "May I use the camera?",
       consent_body: "The Presage SDK reads your breathing, pulse and face from the camera. This game records no image or video, keeps only the numbers for the current flight, and turns the camera off when the flight ends. This is a wellbeing game, not a medical test.",
       consent_tip: "\u{1F4D0} Prop the phone an arm's length away with light on your face: the camera needs to see your face and chest. The dragon feels your pulse after about 15 seconds and your breathing after about 30.",
@@ -104,6 +106,8 @@
       warming: "Reading your face\u2026 the worries wait until the first signal arrives (about 15 s).",
       signals_got: "Signals that arrived this flight",
       not_read: "not read",
+      simulated: "simulated (touch mode)",
+      rate_talking: "read, set aside (talking)",
       zen_done: "Zen Glide complete: 2 minutes",
       long_blink: "\u{1F441}\uFE0F Long blink: fire only when you close your eyes for half a second (ordinary blinks don't count)",
       replay_badge: "\u25B6 RECORDED FLIGHT \xB7 real Presage numbers read from the video beside it",
@@ -194,6 +198,7 @@
       zen: false,
       rates: [],
       lastTalk: -9,
+      rateWhileTalking: 0,
       bpm: null,
       heartPhase: 0,
       wave: [],
@@ -243,6 +248,7 @@
       const now = c.trace[c.trace.length - 1].v;
       c.lift = hi - lo > 1e-9 ? clamp((now - lo) / (hi - lo) * 2 - 1, -1, 1) : 0;
     }
+    if (Number.isFinite(f.breathRate) && (f.breathConf ?? 0) >= CONF && t - c.lastTalk <= 3) c.rateWhileTalking++;
     if (Number.isFinite(f.breathRate) && (f.breathConf ?? 0) >= CONF && t - c.lastTalk > 3) {
       c.used.rate++;
       c.breathRate = f.breathRate;
@@ -282,7 +288,7 @@
         c.blinkFired = false;
       }
       if (c.longBlink) {
-        if (f.blink && !c.blinkFired && t - c.blinkStart >= 0.4) {
+        if (f.blink && !c.blinkFired && t - c.blinkStart >= 0.5) {
           c.fire++;
           c.lastFire = t;
           c.used.blink++;
@@ -621,6 +627,12 @@
       ctx.fillStyle = INK;
       ctx.fillRect(0, oy + H * s * 0.6, canvas.width, canvas.height);
       const shake = fx.shake > 0 ? (Math.random() - 0.5) * 18 * fx.shake : 0;
+      if (ox > 1) for (const dx of [-W, W]) {
+        ctx.setTransform(s, 0, 0, s, ox + dx * s, oy);
+        sky(g, c);
+        backdrop(g.t, c);
+        sea(g.t);
+      }
       ctx.setTransform(s, 0, 0, s, ox + shake, oy + shake);
       fx.shake = Math.max(0, fx.shake - dt);
       fx.flash = Math.max(0, fx.flash - dt);
@@ -1244,8 +1256,8 @@
               <h2>${t(m)}</h2><p>${t(m + "_sub")}</p>
               <div class="row">
                 ${kinds.includes("camera") ? `<button class="go primary" data-src="camera">\u{1F4F7} ${t("with_camera")}</button>` : ""}
-                ${kinds.includes("touch") ? `<button class="go ${kinds.includes("camera") ? "" : "primary"}" data-src="touch">\u{1F446} ${t("with_touch")}</button>` : ""}
-                ${kinds.includes("replay") ? `<button class="go" data-src="replay">\u25B6 ${t("watch")}</button>` : ""}
+                ${kinds.includes("replay") ? `<button class="go ${kinds.includes("camera") ? "" : "primary"}" data-src="replay">\u25B6 ${t("watch")}</button>` : ""}
+                ${kinds.includes("touch") ? `<button class="go" data-src="touch">\u{1F446} ${t("with_touch")}</button>` : ""}
               </div>
             </section>`).join("")}
         </div>
@@ -1304,6 +1316,8 @@
       st.game = g;
       st.c = c;
       st.lastSig = {};
+      st.sim = sources[srcKind].simulated || [];
+      $("#hud").classList.toggle("touchmode", srcKind === "touch");
       buildStrip();
       try {
         st.handle = await sources[srcKind].start({
@@ -1373,7 +1387,8 @@
         if (!el) return;
         el.classList.toggle("live", fresh(k, 1500));
         el.classList.toggle("on", !!on);
-        $("#v-" + k).textContent = text;
+        el.classList.toggle("sim", st.sim.includes(k));
+        $("#v-" + k).textContent = st.sim.includes(k) && text !== "\u2026" ? `${text} sim` : text;
       };
       set("breath", c.lift > 0.2 ? "\u2191" : c.lift < -0.2 ? "\u2193" : "\xB7", Math.abs(c.lift) > 0.2);
       const wait = (k) => !c.used[k];
@@ -1395,7 +1410,9 @@
       await stop();
       const loc = st.lang === "pt" ? "pt-BR" : "en-US";
       const s = g.stats, row = (n, k, unit = "") => `<div class="stat"><b>${Math.round(n).toLocaleString(loc)}${unit}</b><span>${t(k)}</span></div>`;
-      const got = SIGNALS.filter((k) => c.used[k] > 0);
+      const sim = st.sim || [];
+      const got = SIGNALS.filter((k) => c.used[k] > 0 && !sim.includes(k));
+      const mark = (k) => sim.includes(k) ? t("simulated") : c.used[k] ? "\u2713" : k === "rate" && c.rateWhileTalking ? t("rate_talking") : t("not_read");
       $("#overlay").hidden = false;
       $("#overlay").innerHTML = `
       <div class="panel end">
@@ -1406,7 +1423,7 @@
           ${row(s.zenS, "s_zen", " s")}${row(s.calmS, "s_calm", " s")}${row(s.heartbeats, "s_beats")}${row(s.lanterns, "s_lanterns")}${row(s.rolls, "s_rolls")}
         </div>
         <h3>${t("signals_got")} \xB7 ${got.length}/${SIGNALS.length}</h3>
-        <ul class="sigs">${SIGNALS.map((k) => `<li class="${c.used[k] ? "y" : "n"}"><span aria-hidden="true">${ICONS[k]}</span> ${t("sig")[k][0]} <b>${c.used[k] ? "\u2713" : t("not_read")}</b></li>`).join("")}</ul>
+        <ul class="sigs">${SIGNALS.map((k) => `<li class="${c.used[k] && !sim.includes(k) ? "y" : "n"}"><span aria-hidden="true">${ICONS[k]}</span> ${t("sig")[k][0]} <b>${mark(k)}</b></li>`).join("")}</ul>
         <h3>${t("forms_used")}</h3>
         <div class="forms">${Object.keys(FORMS).map((k) => `<span class="chip ${s.forms[k] ? "got" : ""}" data-form="${k}">${FORMS[k].name[st.lang]}</span>`).join("")}</div>
         <div class="row"><button class="go primary" id="again">${t("again")}</button><button class="go" id="menu">${t("menu")}</button></div>
@@ -1450,6 +1467,8 @@
   function touchSource(el) {
     return {
       kind: "touch",
+      // a finger can't have a pulse: these are made up in touch mode, and the game labels them "sim"
+      simulated: ["rate", "pulse", "wave"],
       async start({ onFrame }) {
         const t0 = performance.now();
         let held = false, level = 0, flame = false, mouth = 0, roll = 0, form = null, pulse = 74, blinkUntil = 0;
