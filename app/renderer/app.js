@@ -41,8 +41,8 @@ export function mountGame({ sources, apk = null }) {
               <h2>${t(m)}</h2><p>${t(m + "_sub")}</p>
               <div class="row">
                 ${kinds.includes("camera") ? `<button class="go primary" data-src="camera">📷 ${t("with_camera")}</button>` : ""}
-                ${kinds.includes("touch") ? `<button class="go ${kinds.includes("camera") ? "" : "primary"}" data-src="touch">👆 ${t("with_touch")}</button>` : ""}
-                ${kinds.includes("replay") ? `<button class="go" data-src="replay">▶ ${t("watch")}</button>` : ""}
+                ${kinds.includes("replay") ? `<button class="go ${kinds.includes("camera") ? "" : "primary"}" data-src="replay">▶ ${t("watch")}</button>` : ""}
+                ${kinds.includes("touch") ? `<button class="go" data-src="touch">👆 ${t("with_touch")}</button>` : ""}
               </div>
             </section>`).join("")}
         </div>
@@ -86,7 +86,8 @@ export function mountGame({ sources, apk = null }) {
     $("#note").textContent = srcKind === "touch" ? t("touch_help") : srcKind === "replay" ? t("replay_note") : t("reading");
     clearTimeout(st.noteT); if (srcKind !== "camera") st.noteT = setTimeout(() => { $("#note").textContent = ""; }, 9000);
     const g = createGame({ mode, seed: Date.now() % 100000, waitForSignal: srcKind === "camera" }), c = createControls({ longBlink: st.longBlink });
-    st.game = g; st.c = c; st.lastSig = {};
+    st.game = g; st.c = c; st.lastSig = {}; st.sim = sources[srcKind].simulated || [];
+    $("#hud").classList.toggle("touchmode", srcKind === "touch");
     buildStrip();
     try {
       st.handle = await sources[srcKind].start({
@@ -145,7 +146,7 @@ export function mountGame({ sources, apk = null }) {
     $("#form").textContent = `${form.name[st.lang]} · ${form.power[st.lang]}`;
     $("#form").style.color = form.color;
     const now = performance.now(), fresh = (k, ms = 600) => now - (st.lastSig[k] ?? -1e9) < ms;
-    const set = (k, text, on) => { const el = $("#sig-" + k); if (!el) return; el.classList.toggle("live", fresh(k, 1500)); el.classList.toggle("on", !!on); $("#v-" + k).textContent = text; };
+    const set = (k, text, on) => { const el = $("#sig-" + k); if (!el) return; el.classList.toggle("live", fresh(k, 1500)); el.classList.toggle("on", !!on); el.classList.toggle("sim", st.sim.includes(k)); $("#v-" + k).textContent = st.sim.includes(k) && text !== "…" ? `${text} sim` : text; };
     set("breath", c.lift > 0.2 ? "↑" : c.lift < -0.2 ? "↓" : "·", Math.abs(c.lift) > 0.2);
     // a signal the SDK hasn't sent yet shows "…" (waiting), never a made-up number
     const wait = (k) => !c.used[k];
@@ -167,7 +168,9 @@ export function mountGame({ sources, apk = null }) {
     st.running = false; await stop();
     const loc = st.lang === "pt" ? "pt-BR" : "en-US";
     const s = g.stats, row = (n, k, unit = "") => `<div class="stat"><b>${Math.round(n).toLocaleString(loc)}${unit}</b><span>${t(k)}</span></div>`;
-    const got = SIGNALS.filter((k) => c.used[k] > 0);
+    const sim = st.sim || [];
+    const got = SIGNALS.filter((k) => c.used[k] > 0 && !sim.includes(k));
+    const mark = (k) => sim.includes(k) ? t("simulated") : c.used[k] ? "✓" : k === "rate" && c.rateWhileTalking ? t("rate_talking") : t("not_read");
     $("#overlay").hidden = false;
     $("#overlay").innerHTML = `
       <div class="panel end">
@@ -178,7 +181,7 @@ export function mountGame({ sources, apk = null }) {
           ${row(s.zenS, "s_zen", " s")}${row(s.calmS, "s_calm", " s")}${row(s.heartbeats, "s_beats")}${row(s.lanterns, "s_lanterns")}${row(s.rolls, "s_rolls")}
         </div>
         <h3>${t("signals_got")} · ${got.length}/${SIGNALS.length}</h3>
-        <ul class="sigs">${SIGNALS.map((k) => `<li class="${c.used[k] ? "y" : "n"}"><span aria-hidden="true">${ICONS[k]}</span> ${t("sig")[k][0]} <b>${c.used[k] ? "✓" : t("not_read")}</b></li>`).join("")}</ul>
+        <ul class="sigs">${SIGNALS.map((k) => `<li class="${c.used[k] && !sim.includes(k) ? "y" : "n"}"><span aria-hidden="true">${ICONS[k]}</span> ${t("sig")[k][0]} <b>${mark(k)}</b></li>`).join("")}</ul>
         <h3>${t("forms_used")}</h3>
         <div class="forms">${Object.keys(FORMS).map((k) => `<span class="chip ${s.forms[k] ? "got" : ""}" data-form="${k}">${FORMS[k].name[st.lang]}</span>`).join("")}</div>
         <div class="row"><button class="go primary" id="again">${t("again")}</button><button class="go" id="menu">${t("menu")}</button></div>

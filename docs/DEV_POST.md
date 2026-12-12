@@ -1,5 +1,6 @@
 ---
-title: Breath Dragon: I turned every Presage signal into a game control (blink = fireball, breath = flight, heartbeat = drum)
+title: Breath Dragon: I turned every Presage signal into a game control (blink = fireball, breath = flight, face = form)
+cover_image: https://jenniferevangelista-de.github.io/breath-dragon/media/battle.png
 published: false
 tags: devchallenge, presagechallenge, gamedev, accessibility
 ---
@@ -56,7 +57,7 @@ The expression model picks one of **8 dragon forms**, each with a power: happy i
 A few design decisions:
 
 - **Signals decide things; they aren't decoration.** A steady rhythm isn't a score, it's the shield. Slow breathing isn't a badge, it's slow wings.
-- **No fake numbers.** Until the SDK sends a signal, its slot shows "…" and it does nothing. No default heart rate drives the drum. With the camera, no enemy attacks until the first reading arrives.
+- **No fake numbers.** Until the SDK sends a signal, its slot shows "…" and it does nothing. With the camera or the replay, no default heart rate drives the drum, and no enemy attacks until the first reading arrives. (Touch mode is the exception, and says so: a finger has no pulse, so pace and pulse are simulated there and marked **sim**.)
 - **Nothing punishes your body.** A fast heart only makes the drum louder; a storm is something to fly through, not a penalty.
 - **Each signal is debounced to feel fair:** a blink fires on the rising edge with a 0.25 s guard, a roar needs the mouth open while *not* talking, a form only changes when a stable expression at 50%+ confidence is **held for 1.5 s**, and falls back to Jade after 3 s without one. Slow wings need two slow readings 8+ seconds apart and no talking, because talking scrambles the breathing rate.
 - **Breath is normalised to you.** Lift is your breathing trace scaled over a 12-second window, so shallow and deep breathers both get the full sky.
@@ -65,13 +66,13 @@ A few design decisions:
 ## Prize Categories
 
 - **Best Game or Interactive Experience:** a full arcade loop (two modes, 8 forms, scoring, combos, sound) where the body is the only controller.
-- **Best Accessibility or Wellbeing Use:** fully hands-free. Zen Glide is a two-minute session with no enemies that rewards slow breathing, for anyone who can breathe and blink but can't hold a controller. A **long-blink** option makes only deliberate half-second blinks fire, so involuntary blinking is never a move. Large type, high contrast, Portuguese and English.
+- **Best Accessibility or Wellbeing Use:** no hands in flight (starting one takes a single tap, click or Enter, so a helper or a switch can do it). Zen Glide is a two-minute session with no enemies that rewards slow breathing, for anyone who can breathe and blink but can't hold a controller. A **long-blink** option makes only deliberate half-second blinks fire, so involuntary blinking is never a move. Large type, high contrast, Portuguese and English.
 
 ## Consent and Data Handling
 
 - The camera only starts after a consent screen, in the desktop app or the Android app. The web page never asks for it.
 - The game records **no images or video**. It keeps only the numbers for the current flight, in memory, and turns the camera off when the flight ends.
-- Frames are handed to the SmartSpectra SDK inside the app, which authenticates with **your own** Presage key. On Android the key stays in the app's private storage on that phone; uninstalling the app deletes it, and a rejected key is deleted automatically. Presage's public docs don't say where frames are processed, so I don't claim on-device processing. SDK telemetry is off.
+- Frames are handed to the SmartSpectra SDK inside the app, which authenticates with **your own** Presage key. On Android the key stays in the app's private storage on that phone; uninstalling the app deletes it, and a rejected key is deleted automatically. Authenticated requests let Presage associate SDK use with your key (their Telemetry and Privacy page covers it). The APK is signed with a development key, not distributed through Google Play. Presage's public docs don't say where frames are processed, so I don't claim on-device processing. SDK telemetry is off.
 - The web demo's recorded flight is numbers (breathing, pulse, face points) read by a CI job from a public CC BY 4.0 vlog clip, which plays in a corner in sync so you can see the face behind the numbers.
 - **It's a game, not a medical device.** No diagnosis, no health claims, no stress detection. EDA is labelled *arousal* and only changes the weather.
 
@@ -82,7 +83,8 @@ Running the real SDK on real video taught me more than the docs did:
 - **It wants your chest, not only your face.** My first test video was cropped at the shoulders. The SDK found the face, then returned status code 7, *Chest Not Visible*, on 426 of 428 frames: blinks and talking came through, breathing and pulse never did. So the consent screen now says, before the camera starts: hold the phone at arm's length and show your face **and** chest.
 - **Signals arrive at different speeds, so I gave them different jobs.** Blink, talking, expression and face points arrive from the first second, so they drive the action (fire, flame, forms, steering). The breathing trace follows within seconds. Breathing rate and pulse take longer, and HRV needs about a minute of clean pulse. Those slow signals change modes (Zen Glide, the shield) instead of being moment-to-moment controls, so the game is playable while the SDK is still warming up.
 - **The SDK takes ~18 s before the first number.** In the recording, nothing came back for the first 18 seconds. The replay skips that warm-up; the live game holds every enemy back and says so until the first number arrives.
-- **Not every signal shows up, so the game has to say so.** In the 62-second recorded flight, HRV never arrived (it needs about a minute of clean pulse) and pulse came through only twice. My first version quietly used a default 72 bpm for the drum. I removed it: now a missing signal shows "…", does nothing, and the end screen lists it as "not read".
+- **Not every signal shows up, so the game has to say so.** In the 62-second recorded flight, HRV never arrived (it needs about a minute of clean pulse) and pulse came through only twice, both under 50% confidence, so in the replay the drum never plays. The vlog is non-stop talking, so the five confident breathing-rate readings are set aside as well (talking scrambles the rhythm), and the end screen says exactly that: "read, set aside (talking)". My first version quietly used a default 72 bpm for the drum. I removed it: now a missing signal shows "…", does nothing, and the end screen lists it as "not read".
+- **The expression model is the SDK's call, not mine.** At one point the vlogger is grinning and holding up his book while the SDK's stable label is "sad", so the dragon turns Rain. I kept the SDK's label instead of second-guessing it, and only made forms wait 1.5 s so a flicker doesn't count.
 - **A face that isn't alive has no pulse.** An AI-generated test face gave blinks and talking but never a heart rate. That was Round One's whole game ([Ghost Hunt](https://github.com/jenniferevangelista-de/who-else-was-there)), and here it became a sanity check.
 - **One game page, three shells.** Desktop (Electron + Node SDK), Android (WebView + native Android SDK) and web (touch + replay) all feed the same `toFrame()` shape, so the dragon doesn't know which body-reader it is talking to. A Kotlin test writes the Android payload as JSON and a JS test checks the game reads every signal from it.
 

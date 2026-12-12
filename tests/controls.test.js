@@ -78,7 +78,8 @@ test("no pulse read yet means no heartbeat: nothing invented", () => {
 test("a long blink option: ordinary blinks don't fire, a held one does", () => {
   const c = createControls({ longBlink: true });
   feed(c, { blink: true }, 1); feed(c, { blink: false }, 1.15); assert.equal(c.fire, 0);
-  feed(c, { blink: true }, 2); feed(c, { blink: true }, 2.5); assert.equal(c.fire, 1);
+  feed(c, { blink: true }, 2); feed(c, { blink: true }, 2.4); assert.equal(c.fire, 0);
+  feed(c, { blink: true }, 2.5); assert.equal(c.fire, 1);
   feed(c, { blink: true }, 2.7); assert.equal(c.fire, 1);
 });
 

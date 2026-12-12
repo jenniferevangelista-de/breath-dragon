@@ -31,7 +31,7 @@ export function createControls({ invertBreath = false, longBlink = false, formHo
     invertBreath, longBlink, formHold, live: false,
     t: 0,
     trace: [], lift: 0,
-    breathRate: null, zen: false, rates: [], lastTalk: -9,
+    breathRate: null, zen: false, rates: [], lastTalk: -9, rateWhileTalking: 0,
     bpm: null, heartPhase: 0, wave: [], heartGlow: 0,
     calm: 0, shieldCharge: 0,
     eda: [], storm: 0,
@@ -67,6 +67,7 @@ export function feed(c, f, t) {
   }
   // Breathing rate is only trusted when it holds: two or more confident readings over 8 s or more, all slow,
   // and none taken while talking (talking breaks the breathing pattern the rate is read from).
+  if (Number.isFinite(f.breathRate) && (f.breathConf ?? 0) >= CONF && t - c.lastTalk <= 3) c.rateWhileTalking++;
   if (Number.isFinite(f.breathRate) && (f.breathConf ?? 0) >= CONF && t - c.lastTalk > 3) {
     c.used.rate++; c.breathRate = f.breathRate;
     c.rates.push({ t, v: f.breathRate }); keep(c.rates, t - 15);
@@ -98,8 +99,8 @@ export function feed(c, f, t) {
   if (f.blink !== undefined) {
     if (f.blink && !c.blinkOn) { c.blinkStart = t; c.blinkFired = false; }
     if (c.longBlink) {
-      // accessibility: only a deliberate blink (eyes closed 0.4 s) fires, so ordinary blinking doesn't
-      if (f.blink && !c.blinkFired && t - c.blinkStart >= 0.4) { c.fire++; c.lastFire = t; c.used.blink++; c.blinkFired = true; }
+      // accessibility: only a deliberate blink (eyes closed 0.5 s) fires, so ordinary blinking doesn't
+      if (f.blink && !c.blinkFired && t - c.blinkStart >= 0.5) { c.fire++; c.lastFire = t; c.used.blink++; c.blinkFired = true; }
     } else if (f.blink && !c.blinkOn && t - c.lastFire >= 0.25) { c.fire++; c.lastFire = t; c.used.blink++; }
     c.blinkOn = f.blink;
   }

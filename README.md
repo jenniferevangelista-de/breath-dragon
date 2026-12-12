@@ -1,6 +1,6 @@
 # 🐉 Breath Dragon · Dragão do Fôlego
 
-**Fly a dragon with your body. Breathe to rise, blink to breathe fire, open your mouth to roar. Hands free.**
+**Fly a dragon with your body. Breathe to rise, blink to breathe fire, open your mouth to roar. No hands in flight.**
 
 Breath Dragon is an arcade game where every signal the [Presage SmartSpectra SDK](https://smartspectra.presagetech.com/docs) reads from a webcam is a control. Nothing is pressed or held: your breathing, heartbeat, calm, face and voice fly the dragon over a woodcut night above Rio.
 
@@ -8,7 +8,7 @@ Breath Dragon is an arcade game where every signal the [Presage SmartSpectra SDK
 
 🎮 **Play in the browser (touch or keyboard, or ▶ Watch a real recorded flight):** https://jenniferevangelista-de.github.io/breath-dragon/
 📱 **Android app with the real camera (Android 9+, arm64):** https://jenniferevangelista-de.github.io/breath-dragon/breath-dragon.apk
-🎥 **Demo video (1:22), a real person's recorded flight:** https://jenniferevangelista-de.github.io/breath-dragon/media/breath-dragon-demo.mp4
+🎥 **Demo video (1:56, narrated), a real person's recorded flight:** https://jenniferevangelista-de.github.io/breath-dragon/media/breath-dragon-demo.mp4
 
 ![A real person on the left, the dragon flying on what Presage read from him on the right](https://jenniferevangelista-de.github.io/breath-dragon/media/flight.gif)
 
@@ -49,17 +49,17 @@ The end screen shows **what your body did**: blinks that became fireballs, heart
 
 ## Accessibility and wellbeing
 
-- **Hands free.** The full game is playable with breath, blinks and face alone: for people with limited hand movement, tremor, or just tired hands.
+- **No hands in flight.** Once a flight starts, it is flown with breath, blinks and face alone: for people with limited hand movement, tremor, or just tired hands. Starting a flight takes one tap, a click or the Enter key, so a helper or a switch device can start it.
 - **Calm is a power, not a test.** Slow breathing and a steady pulse rhythm give you slow wings and the shield. Nothing punishes a fast heartbeat; it just makes the drum louder.
 - **Long-blink option.** Everyone blinks without meaning to. Turn on *Long blink* in the menu and only a deliberate half-second blink fires, so involuntary blinks never count as a move.
 - **Fair start.** With the camera, no worry attacks until the SDK sends its first reading (about 15 seconds), and an expression must be held for 1.5 seconds to change the dragon's form, so a passing flicker doesn't.
 - Large type (Atkinson Hyperlegible), high contrast, sound on/off, Portuguese and English.
-- Touch and keyboard modes so anyone can try it without a camera.
+- Touch and keyboard modes so anyone can try it without a camera. A finger has no pulse, so touch mode simulates pace and pulse and marks them **sim** on screen and on the end screen.
 
 ## Consent and data handling
 
 - The camera turns on only after a consent screen, in the desktop or Android app. The web page never asks for it.
-- Breath Dragon keeps **no images and no video**. Camera frames are handed to the SmartSpectra SDK inside the app, which authenticates with **your own** Presage API key over Presage's channel. On Android the key you paste is kept in the app's private storage on that phone only; uninstalling the app (or clearing its data) deletes it, and a rejected key is deleted automatically. Presage's public documentation does not say where frames are processed, so this project does not claim on-device processing. SDK telemetry is turned off (`enableTelemetry: false`); see Presage's [Telemetry and Privacy](https://smartspectra.presagetech.com/docs/telemetry-and-privacy) page for the SDK's own requests and retention.
+- Breath Dragon keeps **no images and no video**. Camera frames are handed to the SmartSpectra SDK inside the app, which authenticates with **your own** Presage API key over Presage's channel. On Android the key you paste is kept in the app's private storage on that phone only; uninstalling the app (or clearing its data) deletes it, and a rejected key is deleted automatically. Authenticated requests let Presage associate SDK use with your key (see their Telemetry and Privacy page). The APK on GitHub is signed with a development key, not distributed through Google Play. Presage's public documentation does not say where frames are processed, so this project does not claim on-device processing. SDK telemetry is turned off (`enableTelemetry: false`); see Presage's [Telemetry and Privacy](https://smartspectra.presagetech.com/docs/telemetry-and-privacy) page for the SDK's own requests and retention.
 - The game keeps only the numbers it needs for the current flight, in memory. Nothing is saved when you close it.
 - The recorded flight in the web demo is **numbers** (breathing, pulse, face points) read by a CI job from a 62-second CC BY 4.0 vlog excerpt by David Revoy (`video/CREDITS.md`). The web page plays that same public clip in a corner, in sync, so you can see the face the numbers came from. The game itself never stores or uploads anyone's video.
 - **This is a game, not a medical device.** It does not diagnose, measure health or detect stress. EDA is shown as *arousal*, a game signal that brings weather, never as a stress reading.
@@ -75,7 +75,7 @@ The end screen shows **what your body did**: blinks that became fireballs, heart
 
 ```bash
 npm install
-npm test                       # 19 tests: controls, game rules, Android payload
+npm test                       # 23 tests: controls, game rules, Android payload
 PRESAGE_API_KEY=... npm start  # desktop app with the camera
 node scripts/build.js --web    # browser build in web/ (touch + recorded flight)
 ```

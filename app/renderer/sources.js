@@ -8,6 +8,8 @@ import { fakeFace } from "../../src/face.js";
 export function touchSource(el) {
   return {
     kind: "touch",
+    // a finger can't have a pulse: these are made up in touch mode, and the game labels them "sim"
+    simulated: ["rate", "pulse", "wave"],
     async start({ onFrame }) {
       const t0 = performance.now();
       let held = false, level = 0, flame = false, mouth = 0, roll = 0, form = null, pulse = 74, blinkUntil = 0;

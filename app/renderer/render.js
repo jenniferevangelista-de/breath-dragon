@@ -50,6 +50,8 @@ export function createRenderer(canvas) {
     ctx.fillStyle = NIGHT; ctx.fillRect(0, 0, canvas.width, oy + H * s * 0.6);
     ctx.fillStyle = INK; ctx.fillRect(0, oy + H * s * 0.6, canvas.width, canvas.height);
     const shake = fx.shake > 0 ? (Math.random() - 0.5) * 18 * fx.shake : 0;
+    // wide phones: carry the scenery on into the side bars, so the night doesn't stop at the edges
+    if (ox > 1) for (const dx of [-W, W]) { ctx.setTransform(s, 0, 0, s, ox + dx * s, oy); sky(g, c); backdrop(g.t, c); sea(g.t); }
     ctx.setTransform(s, 0, 0, s, ox + shake, oy + shake);
     fx.shake = Math.max(0, fx.shake - dt); fx.flash = Math.max(0, fx.flash - dt);
 
