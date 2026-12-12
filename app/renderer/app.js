@@ -178,11 +178,13 @@ export function mountGame({ sources, apk = null }) {
           ${row(s.zenS, "s_zen", " s")}${row(s.calmS, "s_calm", " s")}${row(s.heartbeats, "s_beats")}${row(s.lanterns, "s_lanterns")}${row(s.rolls, "s_rolls")}
         </div>
         <h3>${t("signals_got")} · ${got.length}/${SIGNALS.length}</h3>
-        <ul class="got">${SIGNALS.map((k) => `<li class="${c.used[k] ? "y" : "n"}"><span aria-hidden="true">${ICONS[k]}</span> ${t("sig")[k][0]} <b>${c.used[k] ? "✓" : t("not_read")}</b></li>`).join("")}</ul>
+        <ul class="sigs">${SIGNALS.map((k) => `<li class="${c.used[k] ? "y" : "n"}"><span aria-hidden="true">${ICONS[k]}</span> ${t("sig")[k][0]} <b>${c.used[k] ? "✓" : t("not_read")}</b></li>`).join("")}</ul>
         <h3>${t("forms_used")}</h3>
-        <div class="forms">${Object.keys(FORMS).map((k) => `<span class="chip ${s.forms[k] ? "got" : ""}" style="--c:${FORMS[k].color}">${FORMS[k].name[st.lang]}</span>`).join("")}</div>
+        <div class="forms">${Object.keys(FORMS).map((k) => `<span class="chip ${s.forms[k] ? "got" : ""}" data-form="${k}">${FORMS[k].name[st.lang]}</span>`).join("")}</div>
         <div class="row"><button class="go primary" id="again">${t("again")}</button><button class="go" id="menu">${t("menu")}</button></div>
       </div>`;
+    // the page's CSP blocks inline style attributes, so colours go through the CSSOM
+    document.querySelectorAll(".chip[data-form]").forEach((el) => el.style.setProperty("--c", FORMS[el.dataset.form].color));
     if (g.mode === "zen") $(".end h2").textContent = t("zen_done");
     $("#again").addEventListener("click", () => play(g.mode, st.lastSrc));
     $("#menu").addEventListener("click", menu);

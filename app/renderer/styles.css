@@ -41,8 +41,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
 
 .end .big { font-family: var(--slab); font-size: clamp(48px, 9vw, 92px); margin: 0; line-height: 1; color: var(--urucum); }
 .end .big small { font-family: var(--body); font-size: 20px; color: var(--ink); }
-.stats { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px; margin-top: 18px; }
-.stat { border: 3px solid var(--ink); padding: 10px 12px; } .stat b { font-family: var(--slab); font-weight: 400; font-size: 30px; display: block; }
+.stats { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 8px; margin-top: 14px; }
+.stat { border: 3px solid var(--ink); padding: 8px 12px; } .stat b { font-family: var(--slab); font-weight: 400; font-size: 28px; display: block; }
 .stat span { font-size: 15px; }
 .forms { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 22px; }
 .chip { padding: 6px 12px; border: 3px solid var(--ink); opacity: .35; font-weight: 700; }
@@ -73,8 +73,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .panel .apk { font-weight: 700; margin: 16px 0 0; } .panel .apk a { color: var(--urucum); }
 .opt { display: flex; gap: 10px; align-items: flex-start; margin: 16px 0 0; font-size: 16px; line-height: 1.4; cursor: pointer; }
 .opt input { width: 22px; height: 22px; margin: 1px 0 0; accent-color: var(--ink); flex: none; }
-.got { list-style: none; padding: 0; margin: 0 0 18px; display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 4px 14px; font-size: 15px; }
-.got li.n { opacity: .45; } .got b { font-weight: 700; }
+.sigs { list-style: none; padding: 0; margin: 0 0 18px; display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 4px 14px; font-size: 15px; }
+.sigs li.n { opacity: .45; } .sigs b { font-weight: 700; }
 /* the recorded flight: the real face the numbers came from, beside the dragon */
 #pip { position: fixed; right: 12px; top: 58px; margin: 0; width: 170px; border: 3px solid var(--paper); background: var(--ink); z-index: 3; box-shadow: 6px 6px 0 rgba(0,0,0,.4); }
 #pip[hidden] { display: none; } #pip video { display: block; width: 100%; } #pip figcaption { font-size: 11px; padding: 3px 6px; opacity: .8; }

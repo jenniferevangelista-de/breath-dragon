@@ -49,7 +49,7 @@ Eleven signals, eleven controls:
 | 🙆 Head turn / tilt (landmarks) | Fly forward / barrel roll |
 | 🎭 Expression (8 classes) | Changes the dragon's form |
 
-The expression model picks one of **8 dragon forms**, each with a power: happy is Gold (double points), angry is Ember (piercing fire), sad is Rain (slow healing), fear is Ghost (phase through hits), surprise is Lightning (speed), disgust is Venom, contempt is Eclipse (homing fire), neutral is Jade. In the recorded flight, one person talking to a camera for a minute woke up 7 of the 8 forms without trying to.
+The expression model picks one of **8 dragon forms**, each with a power: happy is Gold (double points), angry is Ember (piercing fire), sad is Rain (slow healing), fear is Ghost (phase through hits), surprise is Lightning (speed), disgust is Venom, contempt is Eclipse (homing fire), neutral is Jade. In the recorded flight, one person talking to a camera for a minute woke up 4 of the 8 forms (Jade, Gold, Rain, Lightning) without trying to, each held long enough to count.
 
 A few design decisions:
 

@@ -68,7 +68,8 @@ export function step(g, c, dt) {
   if (c.calm > 0.5) g.stats.calmS += dt;
 
   // the dragon: breath sets altitude, head turn sets how far forward it flies
-  const ty = H / 2 - c.lift * H * 0.38, tx = 360 + c.yaw * 240;
+  // kept clear of the HUD: the top band holds hearts, score and the form name
+  const ty = Math.max(200, Math.min(H - 150, H / 2 - c.lift * H * 0.36)), tx = 360 + c.yaw * 240;
   d.y += (ty - d.y) * Math.min(1, dt * 3.2);
   d.x += (tx - d.x) * Math.min(1, dt * 2.5);
   d.trail.unshift({ x: d.x, y: d.y }); if (d.trail.length > 28) d.trail.length = 28;
@@ -101,7 +102,7 @@ export function step(g, c, dt) {
     g.spawnT -= wdt;
     if (g.spawnT <= 0) {
       const big = g.rand() < Math.min(0.25, 0.04 + g.t / 600);
-      g.enemies.push({ x: W + 60, y: 120 + g.rand() * (H - 240), vx: -(220 + g.rand() * 120 + g.t * 1.5), phase: g.rand() * 6, big, hp: big ? 5 : 1 });
+      g.enemies.push({ x: W + 60, y: 190 + g.rand() * (H - 360), vx: -(220 + g.rand() * 120 + g.t * 1.5), phase: g.rand() * 6, big, hp: big ? 5 : 1 });
       g.spawnT = Math.max(0.35, 1.6 - g.t / 90) * (0.6 + g.rand() * 0.8);
     }
     g.boltT -= wdt;
@@ -112,7 +113,7 @@ export function step(g, c, dt) {
   }
   g.lanternT -= wdt;
   if (g.lanternT <= 0) {
-    g.lanterns.push({ x: W + 40, y: 140 + g.rand() * (H - 280), vx: -160 });
+    g.lanterns.push({ x: W + 40, y: 200 + g.rand() * (H - 360), vx: -160 });
     g.lanternT = g.mode === "zen" ? 1.1 : 3.5;
   }
 
