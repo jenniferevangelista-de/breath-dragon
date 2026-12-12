@@ -1,0 +1,7 @@
+node_modules/
+dist/
+web/dist/
+web/index.html
+web/sessions/
+app/renderer/fonts/
+*.log
