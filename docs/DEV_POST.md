@@ -14,14 +14,18 @@ Most camera-vitals demos put a number on screen. I wanted the opposite: a game w
 
 You are a long, eastern-style dragon gliding over a woodcut night above Rio de Janeiro: Sugarloaf Mountain, the cable car, festa junina paper balloons. Ink-blot "worries" fly at you. You fight them with your face.
 
-![Battle mode: the Ember dragon mid-flight](BATTLE_SCREENSHOT)
+![A real person on the left, the dragon flying on the numbers Presage read from him on the right](https://jenniferevangelista-de.github.io/breath-dragon/media/flight.gif)
 
 ## Demo
 
-🎥 VIDEO_LINK (2 min: a real camera flight, then Zen Glide)
+🎥 **Demo video (1:22):** https://jenniferevangelista-de.github.io/breath-dragon/media/breath-dragon-demo.mp4
+
+The flight in the video is real. I ran the SmartSpectra SDK on a recorded vlog of a real person (David Revoy, [CC BY 4.0](https://archive.org/details/vlog-pepper-carrot-book-4-is-now-available)), kept only the numbers it returned, and replayed them into the game. Left: the person. Right: the dragon flying on what the SDK read from him.
 
 🎮 Play in the browser: https://jenniferevangelista-de.github.io/breath-dragon/
-(The SDK runs only in Node/Electron, so the web version flies with touch or keyboard, or replays a real recorded Presage flight.)
+(The SDK has no browser build, so the web page flies with touch or keyboard, or replays that real recorded flight: press ▶ Watch.)
+
+📱 Android app with the real front camera (Android 9+): https://jenniferevangelista-de.github.io/breath-dragon/breath-dragon.apk. You paste your own Presage key once.
 
 ## Code
 
@@ -45,7 +49,7 @@ Eleven signals, eleven controls:
 | 🙆 Head turn / tilt (landmarks) | Fly forward / barrel roll |
 | 🎭 Expression (8 classes) | Changes the dragon's form |
 
-The expression model picks one of **8 dragon forms**, each with a power: happy is Gold (double points), angry is Ember (piercing fire), sad is Rain (slow healing), fear is Ghost (phase through hits), surprise is Lightning (speed), disgust is Venom, contempt is Eclipse (homing fire), neutral is Jade. Pulling faces at the camera to switch forms mid-fight turned out to be the funniest part of playtesting.
+The expression model picks one of **8 dragon forms**, each with a power: happy is Gold (double points), angry is Ember (piercing fire), sad is Rain (slow healing), fear is Ghost (phase through hits), surprise is Lightning (speed), disgust is Venom, contempt is Eclipse (homing fire), neutral is Jade. In the recorded flight, one person talking to a camera for a minute woke up 7 of the 8 forms without trying to.
 
 A few design decisions:
 
@@ -62,7 +66,7 @@ A few design decisions:
 
 ## Consent and Data Handling
 
-- The camera only starts after a consent screen, and only in the desktop app.
+- The camera only starts after a consent screen, in the desktop app or the Android app. The web page never asks for it.
 - The game records **no images or video**. It keeps only the numbers for the current flight, in memory, and turns the camera off when the flight ends.
 - Frames are handed to the SmartSpectra SDK inside the app with my API key. Presage's public docs don't say where frames are processed, so I don't claim on-device processing. SDK telemetry is off.
 - The web demo's recorded flight is numbers only (breathing, pulse, face points), read from a video by a CI job.
@@ -70,6 +74,12 @@ A few design decisions:
 
 ## What I learned
 
-PLACEHOLDER: fill after the real camera flight (what felt good, what needed tuning).
+Running the real SDK on real video taught me more than the docs did:
+
+- **It wants your chest, not only your face.** My first test video was cropped at the shoulders. The SDK found the face, then returned status code 7, *Chest Not Visible*, on 426 of 428 frames: blinks and talking came through, breathing and pulse never did. So the consent screen now says, before the camera starts: hold the phone at arm's length and show your face **and** chest.
+- **Signals arrive at different speeds, so I gave them different jobs.** Blink, talking, expression and face points arrive from the first second, so they drive the action (fire, flame, forms, steering). The breathing trace follows within seconds. Breathing rate and pulse take longer, and HRV needs about a minute of clean pulse. Those slow signals change modes (Zen Glide, the shield) instead of being moment-to-moment controls, so the game is playable while the SDK is still warming up.
+- **The SDK takes ~18 s before the first number.** In the recording, nothing came back for the first 18 seconds. The replay skips that warm-up; the live game shows "reading you…" instead of a frozen dragon.
+- **A face that isn't alive has no pulse.** An AI-generated test face gave blinks and talking but never a heart rate. That was Round One's whole game ([Ghost Hunt](https://github.com/jenniferevangelista-de/who-else-was-there)), and here it became a sanity check.
+- **One game page, three shells.** Desktop (Electron + Node SDK), Android (WebView + native Android SDK) and web (touch + replay) all feed the same `toFrame()` shape, so the dragon doesn't know which body-reader it is talking to. A Kotlin test writes the Android payload as JSON and a JS test checks the game reads every signal from it.
 
 Thanks to Presage and the DEV team for a second round. 🐉

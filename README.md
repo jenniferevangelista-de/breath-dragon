@@ -6,9 +6,11 @@ Breath Dragon is an arcade game where every signal the [Presage SmartSpectra SDK
 
 ![Zen Glide: a blue Rain dragon gliding past festa junina balloons](docs/zen.png)
 
-🎮 **Play in the browser (touch or keyboard stands in for the body):** https://jenniferevangelista-de.github.io/breath-dragon/
+🎮 **Play in the browser (touch or keyboard, or ▶ Watch a real recorded flight):** https://jenniferevangelista-de.github.io/breath-dragon/
 📱 **Android app with the real camera (Android 9+, arm64):** https://jenniferevangelista-de.github.io/breath-dragon/breath-dragon.apk
-🎥 **Demo video:** VIDEO_LINK
+🎥 **Demo video (1:22), a real person's recorded flight:** https://jenniferevangelista-de.github.io/breath-dragon/media/breath-dragon-demo.mp4
+
+![A real person on the left, the dragon flying on what Presage read from him on the right](https://jenniferevangelista-de.github.io/breath-dragon/media/flight.gif)
 
 ## Every signal is a control
 
@@ -54,10 +56,10 @@ The end screen shows **what your body did**: blinks that became fireballs, heart
 
 ## Consent and data handling
 
-- The camera turns on only after a consent screen, and only on the desktop app.
+- The camera turns on only after a consent screen, in the desktop or Android app. The web page never asks for it.
 - Breath Dragon keeps **no images and no video**. Camera frames are handed to the SmartSpectra SDK inside the app, which uses your API key and Presage's authenticated channel. Presage's public documentation does not say where frames are processed, so this project does not claim on-device processing. SDK telemetry is turned off (`enableTelemetry: false`); see Presage's [Telemetry and Privacy](https://smartspectra.presagetech.com/docs/telemetry-and-privacy) page for the SDK's own requests and retention.
 - The game keeps only the numbers it needs for the current flight, in memory. Nothing is saved when you close it.
-- The recorded flight in the web demo is **numbers only** (breathing, pulse, face points), read from a video by a CI job. The video is never published by the game.
+- The recorded flight in the web demo is **numbers only** (breathing, pulse, face points), read by a CI job from a 62-second CC BY 4.0 vlog excerpt by David Revoy (`video/CREDITS.md`). The game itself never stores or uploads video.
 - **This is a game, not a medical device.** It does not diagnose, measure health or detect stress. Numbers on screen are labelled as game signals.
 
 ## What it doesn't do
@@ -71,7 +73,7 @@ The end screen shows **what your body did**: blinks that became fireballs, heart
 
 ```bash
 npm install
-npm test                       # 18 tests: controls, game rules, Android payload
+npm test                       # 19 tests: controls, game rules, Android payload
 PRESAGE_API_KEY=... npm start  # desktop app with the camera
 node scripts/build.js --web    # browser build in web/ (touch + recorded flight)
 ```
