@@ -37,7 +37,7 @@
       forms_used: "Formas que seu rosto despertou",
       reading: "Lendo seu rosto\u2026",
       paused: "Pausado",
-      warming: "Lendo seu rosto\u2026 as preocupa\xE7\xF5es esperam at\xE9 chegar o primeiro sinal (uns 15 s).",
+      warming: "Lendo seu rosto\u2026 as preocupa\xE7\xF5es esperam at\xE9 a sua respira\xE7\xE3o ser lida (uns 15\u201330 s).",
       signals_got: "Sinais que chegaram neste voo",
       not_read: "n\xE3o lido",
       simulated: "simulado (modo dedo)",
@@ -103,7 +103,7 @@
       forms_used: "Forms your face woke up",
       reading: "Reading your face\u2026",
       paused: "Paused",
-      warming: "Reading your face\u2026 the worries wait until the first signal arrives (about 15 s).",
+      warming: "Reading your face\u2026 the worries wait until your breath is read (about 15\u201330 s).",
       signals_got: "Signals that arrived this flight",
       not_read: "not read",
       simulated: "simulated (touch mode)",
@@ -442,7 +442,7 @@
       g.form = c.form;
       g.events.push({ type: "form", form: c.form });
     }
-    const ready = !g.waitForSignal || c.live;
+    const ready = !g.waitForSignal || c.used.breath > 0;
     if (ready) g.flightT += dt;
     if (g.mode === "zen" && g.flightT >= ZEN_SESSION) {
       g.over = true;
@@ -1398,7 +1398,14 @@
       set("wave", wait("wave") ? "\u2026" : "", c.heartGlow > 0.7);
       set("hrv", wait("hrv") ? "\u2026" : `${Math.round(c.shieldCharge * 100)}%`, g.dragon.shield);
       set("eda", wait("eda") ? "\u2026" : c.storm > 0.05 ? `${Math.round(c.storm * 100)}%` : "", c.storm > 0.35);
-      if (g.waitForSignal && !c.live) $("#note").textContent = t("warming");
+      if (g.waitForSignal && !c.used.breath) {
+        const h = window.__dragonHint, fresh2 = h && h.hint && h.code !== "OK" && now - h.at < 4e3;
+        $("#note").textContent = fresh2 ? `\u{1F4F7} ${h.hint}` : t("warming");
+        st.hinting = true;
+      } else if (st.hinting) {
+        st.hinting = false;
+        $("#note").textContent = "";
+      }
       set("blink", `${g.stats.fireballs}`, fresh("blink", 300));
       set("talking", c.flame ? "\u{1F525}" : "", c.flame);
       set("mouth", `${g.stats.roars}`, fresh("mouth", 600));
