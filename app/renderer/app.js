@@ -86,7 +86,8 @@ export function mountGame({ sources, apk = null }) {
     $("#note").textContent = srcKind === "touch" ? t("touch_help") : srcKind === "replay" ? t("replay_note") : t("reading");
     clearTimeout(st.noteT); if (srcKind !== "camera") st.noteT = setTimeout(() => { $("#note").textContent = ""; }, 9000);
     const g = createGame({ mode, seed: Date.now() % 100000, waitForSignal: srcKind === "camera" }), c = createControls({ longBlink: st.longBlink });
-    st.game = g; st.c = c; st.lastSig = {}; st.sim = sources[srcKind].simulated || [];
+    st.game = g; st.c = c; st.lastSig = {};
+    window.__dragonState = { g, c };   // read by test runs; nothing is sent anywhere st.sim = sources[srcKind].simulated || [];
     $("#hud").classList.toggle("touchmode", srcKind === "touch");
     buildStrip();
     try {
@@ -207,4 +208,10 @@ export function mountGame({ sources, apk = null }) {
   $("#btn-menu").addEventListener("click", menu);
   addEventListener("keydown", (e) => { if (e.key === "Escape" && st.running) menu(); });
   chrome(); menu();
+  // test runs (Android emulator, CI) can start a flight from the URL: ?autoplay=battle-camera
+  const auto = new URLSearchParams(location.search).get("autoplay")?.match(/^(battle|zen)-(camera|touch|replay)$/);
+  if (auto && sources[auto[2]]) setTimeout(() => {
+    if (auto[2] !== "camera") return play(auto[1], auto[2]);
+    consent(auto[1]); setTimeout(() => $("#yes")?.click(), 2500);
+  }, 2500);
 }

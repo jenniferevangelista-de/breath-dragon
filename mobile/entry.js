@@ -12,4 +12,9 @@ import { nativeSource } from "../app/renderer/native.js";
     if (r.ok) { const s = await r.json(); if (s.frames?.length) sources.replay = replaySource(s, { videoUrl: "media/revoy_pip.mp4", credit: "David Revoy · CC BY 4.0" }); }
   } catch {}
   mountGame({ sources });
+  // every 5 s, one line in logcat with what the game has received (counts only, no images)
+  setInterval(() => {
+    const s = window.__dragonState; if (!s) return;
+    console.log("dragon " + JSON.stringify({ t: Math.round(s.g.t), live: s.c.live, used: s.c.used, form: s.g.form, bpm: s.c.bpm, score: s.g.score, hp: s.g.dragon.hp, over: s.g.over }));
+  }, 5000);
 })();

@@ -5,6 +5,9 @@ import android.annotation.SuppressLint
 import android.content.pm.PackageManager
 import android.graphics.Outline
 import android.os.Bundle
+import android.util.Log
+import android.webkit.ConsoleMessage
+import android.webkit.WebChromeClient
 import android.view.View
 import android.view.ViewOutlineProvider
 import android.webkit.JavascriptInterface
@@ -93,8 +96,14 @@ class MainActivity : ComponentActivity() {
             allowFileAccess = false
             allowContentAccess = false
         }
+        // the page's console goes to logcat (tag DragonWeb), so a test run can read what the game received
+        web.webChromeClient = object : WebChromeClient() {
+            override fun onConsoleMessage(m: ConsoleMessage): Boolean { Log.i("DragonWeb", m.message()); return true }
+        }
         web.addJavascriptInterface(Bridge(), "DragonNative")
-        web.loadUrl("https://appassets.androidplatform.net/assets/web/index.html")
+        // test runs can open straight into a flight: adb shell am start ... --es autoplay battle-camera
+        val auto = intent?.getStringExtra("autoplay")?.takeIf { Regex("^(battle|zen)-(camera|touch|replay)$").matches(it) }
+        web.loadUrl("https://appassets.androidplatform.net/assets/web/index.html" + (auto?.let { "?autoplay=$it" } ?: ""))
     }
 
     /** The key pasted on this phone, else the one baked into a personal build. */
@@ -163,8 +172,8 @@ class MainActivity : ComponentActivity() {
 
     private fun js(code: String) = web.post { web.evaluateJavascript(code, null) }
     private fun push(json: String) = js("window.__dragonMetrics&&window.__dragonMetrics($json)")
-    private fun status(code: String, hint: String?) =
-        js("window.__dragonStatus&&window.__dragonStatus(${JSONObject.quote(code)},${JSONObject.quote(hint ?: "")})")
-    private fun started(err: String?) =
-        js("window.__dragonStarted&&window.__dragonStarted(${if (err == null) "null" else JSONObject.quote(err)})")
+    private fun status(code: String, hint: String?) = Log.i("Dragon", "status $code ${hint ?: ""}").let {
+        js("window.__dragonStatus&&window.__dragonStatus(${JSONObject.quote(code)},${JSONObject.quote(hint ?: "")})") }
+    private fun started(err: String?) = Log.i("Dragon", "started ${err ?: "ok"}").let {
+        js("window.__dragonStarted&&window.__dragonStarted(${if (err == null) "null" else JSONObject.quote(err)})") }
 }
