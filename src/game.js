@@ -57,8 +57,8 @@ export function step(g, c, dt) {
   g.stats.heartbeats += tick(c, dt);
   for (const k in c.seenForms) g.stats.forms[k] = true;
   if (g.form !== c.form) { g.form = c.form; g.events.push({ type: "form", form: c.form }); }
-  // warm-up: with a camera, nothing attacks until the first reading arrives (the SDK needs a few seconds)
-  const ready = !g.waitForSignal || c.live;
+  // warm-up: with a camera, nothing attacks until your breath is read, because breath is what steers the dragon
+  const ready = !g.waitForSignal || c.used.breath > 0;
   if (ready) g.flightT += dt;
   if (g.mode === "zen" && g.flightT >= ZEN_SESSION) { g.over = true; g.events.push({ type: "over" }); return g; }
   const slow = c.zen ? 0.55 : 1, fast = g.form === "surprise" ? 1.35 : 1;

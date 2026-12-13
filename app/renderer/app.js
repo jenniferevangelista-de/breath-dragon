@@ -157,7 +157,12 @@ export function mountGame({ sources, apk = null }) {
     set("wave", wait("wave") ? "…" : "", c.heartGlow > 0.7);
     set("hrv", wait("hrv") ? "…" : `${Math.round(c.shieldCharge * 100)}%`, g.dragon.shield);
     set("eda", wait("eda") ? "…" : c.storm > 0.05 ? `${Math.round(c.storm * 100)}%` : "", c.storm > 0.35);
-    if (g.waitForSignal && !c.live) $("#note").textContent = t("warming");
+    // until breath steers, show what the camera needs right now (the SDK's own hint), else the warm-up line
+    if (g.waitForSignal && !c.used.breath) {
+      const h = window.__dragonHint, fresh = h && h.hint && h.code !== "OK" && now - h.at < 4000;
+      $("#note").textContent = fresh ? `📷 ${h.hint}` : t("warming");
+      st.hinting = true;
+    } else if (st.hinting) { st.hinting = false; $("#note").textContent = ""; }
     set("blink", `${g.stats.fireballs}`, fresh("blink", 300));
     set("talking", c.flame ? "🔥" : "", c.flame);
     set("mouth", `${g.stats.roars}`, fresh("mouth", 600));

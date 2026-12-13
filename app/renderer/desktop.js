@@ -12,6 +12,6 @@ import { touchSource } from "./sources.js";
     return;
   }
   const sources = { touch: touchSource(document.querySelector("#stage")) };
-  if (info.hasKey) sources.camera = cameraSource({ video: document.querySelector("#self"), onStatus: (c, h) => { const n = document.querySelector("#note"); if (h) n.textContent = h; } });
+  if (info.hasKey) sources.camera = cameraSource({ video: document.querySelector("#self"), onStatus: (code, hint) => { window.__dragonHint = { code, hint, at: performance.now() }; } });
   mountGame({ sources });
 })();

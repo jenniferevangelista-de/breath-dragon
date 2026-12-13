@@ -71,11 +71,14 @@ test("a zen session ends after two minutes with a summary", () => {
   assert.equal(g.over, true);
 });
 
-test("with a camera, nothing attacks before the first reading arrives", () => {
+test("with a camera, nothing attacks until the breath that steers is read", () => {
   const g = createGame({ waitForSignal: true }), c = createControls();
   run(g, c, 20, () => {});
   assert.equal(g.enemies.length, 0); assert.equal(g.dragon.hp, 3);
-  feed(c, { blink: false }, 20);
+  feed(c, { blink: false, talking: true }, 20);   // blinks and speech alone cannot steer
+  run(g, c, 20, () => {});
+  assert.equal(g.enemies.length, 0); assert.equal(g.dragon.hp, 3);
+  feed(c, { breathTrace: [{ v: 0.2 }] }, 40);
   run(g, c, 20, () => {});
   assert.ok(g.enemies.length + g.stats.kills > 0);
 });
