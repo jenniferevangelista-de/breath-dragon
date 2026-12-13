@@ -31,6 +31,7 @@ import com.presagetech.smartspectra.SmartSpectraException
 import com.presagetech.smartspectra.SmartSpectraSdk
 import com.presagetech.smartspectra.proto.MetricTypesProto.MetricType
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import org.json.JSONObject
 
@@ -125,29 +126,33 @@ class MainActivity : ComponentActivity() {
         if (running || starting) return
         starting = true
         val sdk = SmartSpectraSdk.shared
-        sdk.config.apiKey = key()
-        sdk.config.enableTelemetry = false
-        sdk.config.imageOutputEnabled = false
-        sdk.config.previewSurfaceProvider = preview.surfaceProvider
-        sdk.config.requestedMetrics = SmartSpectraConfig.breathingMetrics + SmartSpectraConfig.cardioMetrics + listOf(
-            MetricType.EDA_TRACE, MetricType.FACE_LANDMARKS, MetricType.BLINKING, MetricType.TALKING, MetricType.EXPRESSIONS,
-        )
-        sdk.useCamera(CameraSelection.Front)
-        preview.visibility = View.VISIBLE
-
-        sdk.validationStatus.observe(this) { v -> if (v != null && running) status(v.code.name, v.hint) }
-        sdk.error.observe(this) { e -> if (e != null) onSdkError(e) }
-        collect = lifecycleScope.launch { sdk.metricsFlow.collect { m -> push(MetricsJson.of(m)) } }
         lifecycleScope.launch {
             try {
+                sdk.config.apiKey = key()
+                sdk.config.enableTelemetry = false
+                sdk.config.imageOutputEnabled = false
+                sdk.config.previewSurfaceProvider = preview.surfaceProvider
+                sdk.config.requestedMetrics = SmartSpectraConfig.breathingMetrics + SmartSpectraConfig.cardioMetrics + listOf(
+                    MetricType.EDA_TRACE, MetricType.FACE_LANDMARKS, MetricType.BLINKING, MetricType.TALKING, MetricType.EXPRESSIONS,
+                )
+                // the SDK only takes a camera while it is fully stopped; a quick second flight can find it still stopping
+                try { sdk.useCamera(CameraSelection.Front) } catch (e: SmartSpectraException) {
+                    Log.i("Dragon", "camera busy, stopping first: ${e.message}")
+                    runCatching { sdk.stop() }; delay(800)
+                    sdk.useCamera(CameraSelection.Front)
+                }
+                preview.visibility = View.VISIBLE
+                sdk.validationStatus.observe(this@MainActivity) { v -> if (v != null && running) status(v.code.name, v.hint) }
+                sdk.error.observe(this@MainActivity) { e -> if (e != null) onSdkError(e) }
+                collect = lifecycleScope.launch { sdk.metricsFlow.collect { m -> push(MetricsJson.of(m)) } }
                 sdk.start()
                 running = true; starting = false
                 started(null)
             } catch (e: SmartSpectraException) {
                 starting = false; onSdkError(e.error); started(e.error.message)
-                stopSdk()
+                stopSdk(force = true)
             } catch (e: Exception) {
-                starting = false; started(e.message ?: "Presage could not start"); stopSdk()
+                starting = false; started(e.message ?: "Presage could not start"); stopSdk(force = true)
             }
         }
     }
@@ -158,14 +163,14 @@ class MainActivity : ComponentActivity() {
         status(e.code.name, e.message)
     }
 
-    private fun stopSdk() {
+    private fun stopSdk(force: Boolean = false) {
         collect?.cancel(); collect = null
         val sdk = SmartSpectraSdk.shared
         sdk.validationStatus.removeObservers(this); sdk.error.removeObservers(this)
         preview.visibility = View.GONE
         val wasRunning = running
         running = false; starting = false
-        if (wasRunning) lifecycleScope.launch { runCatching { sdk.stop() } }
+        if (wasRunning || force) lifecycleScope.launch { runCatching { sdk.stop() } }
     }
 
     override fun onPause() { super.onPause(); stopSdk() }
