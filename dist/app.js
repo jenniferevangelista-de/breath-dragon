@@ -1316,7 +1316,7 @@
       st.game = g;
       st.c = c;
       st.lastSig = {};
-      st.sim = sources[srcKind].simulated || [];
+      window.__dragonState = { g, c };
       $("#hud").classList.toggle("touchmode", srcKind === "touch");
       buildStrip();
       try {
@@ -1461,6 +1461,12 @@
     });
     chrome();
     menu();
+    const auto = new URLSearchParams(location.search).get("autoplay")?.match(/^(battle|zen)-(camera|touch|replay)$/);
+    if (auto && sources[auto[2]]) setTimeout(() => {
+      if (auto[2] !== "camera") return play(auto[1], auto[2]);
+      consent(auto[1]);
+      setTimeout(() => $("#yes")?.click(), 2500);
+    }, 2500);
   }
 
   // app/renderer/sources.js
