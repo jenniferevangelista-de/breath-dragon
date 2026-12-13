@@ -1316,6 +1316,7 @@
       st.game = g;
       st.c = c;
       st.lastSig = {};
+      st.sim = sources[srcKind].simulated || [];
       window.__dragonState = { g, c };
       $("#hud").classList.toggle("touchmode", srcKind === "touch");
       buildStrip();
