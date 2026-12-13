@@ -87,7 +87,8 @@ export function mountGame({ sources, apk = null }) {
     clearTimeout(st.noteT); if (srcKind !== "camera") st.noteT = setTimeout(() => { $("#note").textContent = ""; }, 9000);
     const g = createGame({ mode, seed: Date.now() % 100000, waitForSignal: srcKind === "camera" }), c = createControls({ longBlink: st.longBlink });
     st.game = g; st.c = c; st.lastSig = {};
-    window.__dragonState = { g, c };   // read by test runs; nothing is sent anywhere st.sim = sources[srcKind].simulated || [];
+    st.sim = sources[srcKind].simulated || [];
+    window.__dragonState = { g, c };   // read by test runs; nothing is sent anywhere
     $("#hud").classList.toggle("touchmode", srcKind === "touch");
     buildStrip();
     try {
