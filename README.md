@@ -71,11 +71,25 @@ The end screen shows **what your body did**: blinks that became fireballs, heart
 - Face expressions need good light and one face in view. If confidence is low, the dragon stays in its last form and falls back to Jade after 3 seconds.
 - EDA and HRV need 35 to 60 seconds of clean reading before they appear, so the storm and shield wake up later in a flight. In the 62-second recorded flight, HRV never arrived: the replay shows it as "…" (waiting) and the end screen says "not read".
 
+## How it was tested
+
+Each line says what was checked and how. Nothing below is claimed from a run that did not happen.
+
+| Check | How | Result |
+|---|---|---|
+| Game rules and signal handling | `npm test` (Node) | 24 tests pass |
+| Web build, every mode | `scripts/smoke.cjs`: battle and zen, with the recorded flight and with touch, in Chromium | the clock moves, no page errors |
+| iPhone browser | Playwright WebKit (iPhone 14, landscape and portrait) and Mobile Safari in the iOS Simulator, on GitHub's macOS runner | the recorded flight and touch play; Presage numbers reach the dragon |
+| Android app with the real SDK | Android 14 emulator on GitHub, a CC BY video fed in as the front camera | the app installs, the SDK authenticates and finds the face; blinks and speech reached the game. It found two bugs (a frozen flight, a crash when the camera was still stopping), both fixed |
+| Breath read live by the camera | — | **Not yet verified.** The emulator's virtual camera crops the picture, and the SDK kept asking for more of the chest. This needs a real phone |
+
+The recorded flight is one person (David Revoy, CC BY 4.0). Its numbers are what Presage returned, but one person is not a test of how well the mapping works for everyone.
+
 ## Run it
 
 ```bash
 npm install
-npm test                       # 23 tests: controls, game rules, Android payload
+npm test                       # 24 tests: controls, game rules, Android payload, docs match the code
 PRESAGE_API_KEY=... npm start  # desktop app with the camera
 node scripts/build.js --web    # browser build in web/ (touch + recorded flight)
 ```
