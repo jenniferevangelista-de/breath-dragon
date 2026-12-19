@@ -1,7 +1,7 @@
 ---
 title: Breath Dragon: I turned every Presage signal into a game control (blink = fireball, breath = flight, face = form)
 cover_image: https://jenniferevangelista-de.github.io/breath-dragon/media/battle.png
-published: false
+published: true
 tags: devchallenge, presagechallenge, gamedev, accessibility
 ---
 
