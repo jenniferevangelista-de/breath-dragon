@@ -3,7 +3,7 @@
 // the official Node SDK reads them, and the numbers come back. No key on the player's side.
 // Frames are not kept: the server drops each one once the SDK has read it.
 
-const WIDTH = 480;           // enough for face + chest; ~20-30 KB a frame
+const LONG_SIDE = 640;      // longest side sent: enough for face + chest, ~25-40 KB a frame
 const QUALITY = 0.72;
 const FPS = 30;              // the pulse needs a steady frame rate
 const MAX_BUFFERED = 600_000;  // on a slow network, skip frames instead of falling behind
@@ -23,7 +23,7 @@ export function liveSource({ video, onStatus, url = liveUrl } = {}) {
     async start({ onFrame }) {
       if (!navigator.mediaDevices?.getUserMedia) throw new Error("This browser cannot open the camera here (it needs https).");
       const stream = await navigator.mediaDevices.getUserMedia({
-        audio: false, video: { facingMode: "user", width: { ideal: 640 }, height: { ideal: 480 }, frameRate: { ideal: FPS } },
+        audio: false, video: { facingMode: "user", width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: FPS } },
       });
       const v = video || document.createElement("video");
       v.muted = true; v.playsInline = true; v.srcObject = stream; v.classList.add("on");
@@ -54,14 +54,15 @@ export function liveSource({ video, onStatus, url = liveUrl } = {}) {
         };
       });
 
-      const h = Math.round((WIDTH * v.videoHeight) / v.videoWidth) & ~1;
-      const canvas = Object.assign(document.createElement("canvas"), { width: WIDTH, height: h });
+      const k = Math.min(1, LONG_SIDE / Math.max(v.videoWidth, v.videoHeight));
+      const w = Math.round(v.videoWidth * k) & ~1, h = Math.round(v.videoHeight * k) & ~1;
+      const canvas = Object.assign(document.createElement("canvas"), { width: w, height: h });
       const ctx = canvas.getContext("2d", { alpha: false });
       const shoot = () => {
         if (stopped || busy || ws.readyState !== 1 || ws.bufferedAmount > MAX_BUFFERED) return;
         busy = true;
         const t = performance.now();
-        ctx.drawImage(v, 0, 0, WIDTH, h);
+        ctx.drawImage(v, 0, 0, w, h);
         canvas.toBlob(async (blob) => {
           busy = false;
           if (!blob || stopped || ws.readyState !== 1) return;

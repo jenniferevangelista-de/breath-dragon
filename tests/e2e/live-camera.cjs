@@ -2,7 +2,7 @@
 //   node tests/e2e/live-camera.cjs <url> <camera.y4m> [seconds] [out.json]
 // Passes when the server's Presage SDK sends breathing and pulse back and the game uses them.
 const { chromium } = require("playwright");
-const [url, y4m, secs = "75", out] = process.argv.slice(2);
+const [url, y4m, secs = "75", out, mode = "battle"] = process.argv.slice(2);
 (async () => {
   const browser = await chromium.launch({ args: ["--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream", `--use-file-for-fake-video-capture=${y4m}`] });
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 }, permissions: ["camera"] });
@@ -10,7 +10,7 @@ const [url, y4m, secs = "75", out] = process.argv.slice(2);
   const errors = [];
   page.on("pageerror", (e) => errors.push(String(e)));
   page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
-  await page.goto(url + (url.includes("?") ? "&" : "?") + "autoplay=battle-camera");
+  await page.goto(url + (url.includes("?") ? "&" : "?") + "autoplay=" + mode + "-camera");
   const samples = [];
   for (let i = 0; i < Number(secs) / 5; i++) {
     await page.waitForTimeout(5000);

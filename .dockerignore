@@ -1,0 +1,8 @@
+node_modules
+android
+dist
+web/dist
+web/media
+web/sessions
+*.log
+.git
