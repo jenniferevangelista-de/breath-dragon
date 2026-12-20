@@ -14,9 +14,14 @@ if (process.argv.includes("--web")) {
   cpSync("app/renderer/styles.css", "web/dist/styles.css"); fonts("web/dist/fonts");
   if (existsSync("sessions/recorded.json")) { mkdirSync("web/sessions", { recursive: true }); cpSync("sessions/recorded.json", "web/sessions/recorded.json"); }
   mkdirSync("web/media", { recursive: true }); cpSync("video/revoy_pip.mp4", "web/media/revoy_pip.mp4"); cpSync("video/revoy_pip.webm", "web/media/revoy_pip.webm");
+  // DRAGON_SERVER: where the live camera server runs when this page is hosted elsewhere (GitHub Pages).
+  // Served by the dragon server itself, the page talks to its own origin and needs nothing here.
+  const server = (process.env.DRAGON_SERVER || "").replace(/\/$/, "");
+  const wsOrigin = server.replace(/^http/, "ws");
   writeFileSync("web/index.html", readFileSync("app/renderer/index.html", "utf8")
     .replace('href="styles.css"', 'href="dist/styles.css"').replace('src="../../dist/desktop.js"', 'src="dist/app.js"')
-    .replace(" media-src 'self' blob: mediastream:;", ""));
+    .replace("connect-src 'self'", server ? `connect-src 'self' ${server} ${wsOrigin}` : "connect-src 'self' ws: wss:")
+    .replace("<title>", server ? `<meta name="dragon-server" content="${server}">\n<title>` : "<title>"));
   console.log("built web/");
 } else if (process.argv.includes("--mobile")) {
   // the page packed inside the Android app (android/app/src/main/assets/web)

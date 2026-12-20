@@ -19,7 +19,9 @@
   "dependencies": {
     "@fontsource/alfa-slab-one": "^5.3.1",
     "@fontsource/atkinson-hyperlegible": "^5.3.1",
-    "@smartspectra/node-sdk": "3.5.0"
+    "@smartspectra/node-sdk": "3.5.0",
+    "jpeg-js": "^0.4.4",
+    "ws": "^8.23.4"
   },
   "devDependencies": {
     "electron": "43.2.0",

@@ -66,6 +66,7 @@ export function mountGame({ sources, apk = null }) {
         <h2>📷 ${t("consent_title")}</h2>
         <p>${t("consent_body")}</p>
         <p class="tip">${t("consent_tip")}</p>
+        ${sources.camera?.remote ? `<p class="tip">${t("consent_server")}</p>` : ""}
         <p class="fine">${t("wellness")}</p>
         ${sources.camera?.needsKey?.() ? `<label class="key">${t("key_label")}<input id="key" type="password" autocomplete="off" spellcheck="false" placeholder="${t("key_hint")}"></label>` : ""}
         <div class="row"><button class="go primary" id="yes">${t("consent_yes")}</button><button class="go" id="no">${t("consent_no")}</button></div>
