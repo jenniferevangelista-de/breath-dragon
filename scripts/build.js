@@ -31,9 +31,11 @@ if (process.argv.includes("--web")) {
   cpSync("app/renderer/styles.css", out + "/dist/styles.css"); fonts(out + "/dist/fonts");
   if (existsSync("sessions/recorded.json")) { mkdirSync(out + "/sessions", { recursive: true }); cpSync("sessions/recorded.json", out + "/sessions/recorded.json"); }
   mkdirSync(out + "/media", { recursive: true }); cpSync("video/revoy_pip.mp4", out + "/media/revoy_pip.mp4"); cpSync("video/revoy_pip.webm", out + "/media/revoy_pip.webm");
+  const server = (process.env.DRAGON_SERVER || "").replace(/\/$/, "");
   writeFileSync(out + "/index.html", readFileSync("app/renderer/index.html", "utf8")
     .replace('href="styles.css"', 'href="dist/styles.css"').replace('src="../../dist/desktop.js"', 'src="dist/app.js"')
-    .replace(" media-src 'self' blob: mediastream:;", ""));
+    .replace("connect-src 'self'", server ? `connect-src 'self' ${server} ${server.replace(/^http/, "ws")}` : "connect-src 'self'")
+    .replace("<title>", server ? `<meta name="dragon-server" content="${server}">\n<title>` : "<title>"));
   console.log("built " + out);
 } else {
   await build({ ...common, entryPoints: ["app/preload.cjs"], outfile: "dist/preload.cjs", platform: "node", format: "cjs", external: ["electron"] });

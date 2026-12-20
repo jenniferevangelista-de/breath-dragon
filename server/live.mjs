@@ -53,24 +53,39 @@ wss.on("connection", (ws, req) => {
   if (flights >= MAX_FLIGHTS) { out({ type: "busy", max: MAX_FLIGHTS }); return ws.close(); }
   flights++;
   const started = Date.now();
-  let frames = 0, ended = false;
+  let frames = 0, ended = false, restarts = 0, worker = null, ready = false;
   log("flight start", { flights });
-  const worker = fork(join(HERE, "worker.mjs"), [], { serialization: "advanced", stdio: ["ignore", "inherit", "inherit", "ipc"] });
-  worker.on("message", (m) => {
-    if (m?.type === "bye") log("flight end", { seconds: Math.round((Date.now() - started) / 1000), frames, ...m });
-    out(m);
-  });
+  // If the SDK stops mid-flight (for example the phone's frame rate dropped for a while), a fresh reader
+  // takes over and the flight goes on; the player only sees a short "reading again" hint.
+  const spawn = () => {
+    ready = false;
+    const w = fork(join(HERE, "worker.mjs"), [], { serialization: "advanced", stdio: ["ignore", "inherit", "inherit", "ipc"] });
+    worker = w;
+    w.on("message", (m) => {
+      if (m?.type === "bye") { log("reader end", { seconds: Math.round((Date.now() - started) / 1000), frames, restarts, ...m }); return; }
+      if (m?.type === "ready") { ready = true; if (restarts) return; }
+      if (m?.type === "error" && m.retryable === false && !ended) { log("reader error", m.code, m.message); w.send({ type: "stop" }); return; }
+      out(m);
+    });
+    w.on("exit", (code) => {
+      if (ended || w !== worker) return;
+      if (restarts < 5 && Date.now() - started > 3000) { restarts++; out({ type: "status", code: "RESTART", hint: "Reading again…" }); spawn(); }
+      else { out({ type: "error", message: `The reader stopped (${code}).` }); ws.close(); }
+    });
+  };
+  spawn();
   const end = () => {
     if (ended) return; ended = true; flights--;
     clearTimeout(cap);
-    if (worker.connected) worker.send({ type: "stop" });
-    setTimeout(() => worker.kill("SIGKILL"), 8000).unref();
+    log("flight end", { seconds: Math.round((Date.now() - started) / 1000), frames, restarts });
+    const w = worker;
+    if (w?.connected) w.send({ type: "stop" });
+    setTimeout(() => w?.kill("SIGKILL"), 8000).unref();
   };
   const cap = setTimeout(() => { out({ type: "timeout", seconds: MAX_SECONDS }); ws.close(); }, MAX_SECONDS * 1000);
-  worker.on("exit", (code) => { if (!ended) { out({ type: "error", message: `reader stopped (${code})` }); ws.close(); } end(); });
   ws.on("message", (data, isBinary) => {
     // one binary message = 8-byte float64 capture time in ms + one JPEG frame
-    if (!isBinary || data.length < 12 || !worker.connected) return;
+    if (!isBinary || data.length < 12 || !ready || !worker?.connected) return;
     frames++;
     const t = data.readDoubleLE(0);
     worker.send({ type: "jpeg", t, data: data.subarray(8) });

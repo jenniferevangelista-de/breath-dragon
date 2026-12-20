@@ -11,6 +11,7 @@ import android.webkit.WebChromeClient
 import android.view.View
 import android.view.ViewOutlineProvider
 import android.webkit.JavascriptInterface
+import android.webkit.PermissionRequest
 import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
 import android.webkit.WebView
@@ -51,6 +52,12 @@ class MainActivity : ComponentActivity() {
 
     private val askCamera = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         if (granted) startSdk() else started("Camera permission was not given. You can still fly with touch.")
+    }
+
+    private var pendingWeb: PermissionRequest? = null
+    private val askCameraForPage = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        val r = pendingWeb; pendingWeb = null
+        if (r != null) { if (granted) r.grant(arrayOf(PermissionRequest.RESOURCE_VIDEO_CAPTURE)) else r.deny() }
     }
 
     @SuppressLint("SetJavaScriptEnabled")
@@ -100,6 +107,13 @@ class MainActivity : ComponentActivity() {
         // the page's console goes to logcat (tag DragonWeb), so a test run can read what the game received
         web.webChromeClient = object : WebChromeClient() {
             override fun onConsoleMessage(m: ConsoleMessage): Boolean { Log.i("DragonWeb", m.message()); return true }
+            // the public app reads through the dragon server: the page opens the camera itself (video only)
+            override fun onPermissionRequest(request: PermissionRequest) = runOnUiThread {
+                val wanted = request.resources.filter { it == PermissionRequest.RESOURCE_VIDEO_CAPTURE }.toTypedArray()
+                if (wanted.isEmpty() || request.origin.host != "appassets.androidplatform.net") return@runOnUiThread request.deny()
+                if (checkSelfPermission(Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) request.grant(wanted)
+                else { pendingWeb = request; askCameraForPage.launch(Manifest.permission.CAMERA) }
+            }
         }
         web.addJavascriptInterface(Bridge(), "DragonNative")
         // test runs can open straight into a flight: adb shell am start ... --es autoplay battle-camera

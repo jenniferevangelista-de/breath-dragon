@@ -12,7 +12,9 @@ const apiKey = process.env.PRESAGE_API_KEY;
 if (!apiKey) { send({ type: "error", message: "server has no PRESAGE_API_KEY" }); process.exit(1); }
 
 const sdk = new SmartSpectraSDK({ apiKey, requestedMetrics: LIVE_METRICS, enableTelemetry: false, enableAccumulatedOutput: false });
-let lastUs = 0, lastT = null, accepted = 0, refused = 0, metrics = 0;
+let lastUs = 0, lastT = null, accepted = 0, refused = 0, metrics = 0, decodeMs = 0, window0 = Date.now(), win = 0;
+// every 10 s, one line of counts for the server log (no images, no numbers about the player)
+setInterval(() => { const s = (Date.now() - window0) / 1000; console.log(`reader: ${(win / s).toFixed(1)} fps in, decode ${(decodeMs / Math.max(1, win)).toFixed(1)} ms/frame`); win = 0; decodeMs = 0; window0 = Date.now(); }, 10_000).unref();
 
 sdk.on("metrics", (buf) => {
   const m = decodeMetrics(buf);
@@ -42,8 +44,10 @@ process.on("message", (msg) => {
     const us = lastUs + step;
     lastUs = us;
     let img;
+    const d0 = performance.now();
     try { img = jpeg.decode(Buffer.from(msg.data), { useTArray: true, formatAsRGBA: true, maxResolutionInMP: 2 }); }
     catch { refused++; return; }
+    decodeMs += performance.now() - d0; win++;
     try {
       const ok = sdk.sendFrame(img.data, img.width, img.height, img.width * 4, PixelFormat.kRGBA, us);
       ok ? accepted++ : refused++;

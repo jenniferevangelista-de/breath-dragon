@@ -33,7 +33,7 @@ export function liveSource({ video, onStatus, url = liveUrl } = {}) {
       const ws = new WebSocket(typeof url === "function" ? url() : url);
       ws.binaryType = "arraybuffer";
       const t0 = performance.now();
-      let stopped = false, timer = 0, busy = false;
+      let stopped = false, timer = 0, busy = 0, isReady = false;
       const cleanup = () => {
         stopped = true; clearInterval(timer);
         stream.getTracks().forEach((x) => x.stop());
@@ -45,9 +45,9 @@ export function liveSource({ video, onStatus, url = liveUrl } = {}) {
         ws.onerror = () => fail("Could not reach the dragon server. Check your internet and try again.");
         ws.onmessage = (ev) => {
           let m; try { m = JSON.parse(ev.data); } catch { return; }
-          if (m.type === "ready") { resolve(); ws.onerror = null; }
+          if (m.type === "ready") { isReady = true; resolve(); ws.onerror = null; }
           else if (m.type === "busy") fail("All dragons are flying right now. Try again in a minute.");
-          else if (m.type === "error" && !stopped) { onStatus?.("ERROR", m.message); fail(m.message || "The reader stopped."); }
+          else if (m.type === "error" && !stopped) { onStatus?.("ERROR", m.message); if (!isReady) fail(m.message || "The reader stopped."); }
           else if (m.type === "frame") onFrame(m.f, (performance.now() - t0) / 1000);
           else if (m.type === "status") onStatus?.(m.code, m.hint);
           else if (m.type === "timeout") onStatus?.("TIMEOUT", "Time's up for this flight.");
@@ -59,12 +59,13 @@ export function liveSource({ video, onStatus, url = liveUrl } = {}) {
       const canvas = Object.assign(document.createElement("canvas"), { width: w, height: h });
       const ctx = canvas.getContext("2d", { alpha: false });
       const shoot = () => {
-        if (stopped || busy || ws.readyState !== 1 || ws.bufferedAmount > MAX_BUFFERED) return;
-        busy = true;
+        // up to two frames encode at once, so a slow encoder still keeps ~30 frames a second
+        if (stopped || busy >= 2 || ws.readyState !== 1 || ws.bufferedAmount > MAX_BUFFERED) return;
+        busy++;
         const t = performance.now();
         ctx.drawImage(v, 0, 0, w, h);
         canvas.toBlob(async (blob) => {
-          busy = false;
+          busy--;
           if (!blob || stopped || ws.readyState !== 1) return;
           const jpg = new Uint8Array(await blob.arrayBuffer());
           const msg = new Uint8Array(8 + jpg.length);
@@ -74,6 +75,7 @@ export function liveSource({ video, onStatus, url = liveUrl } = {}) {
         }, "image/jpeg", QUALITY);
       };
       timer = setInterval(shoot, 1000 / FPS);
+      ws.onclose = () => { if (!stopped) { onStatus?.("CLOSED", "The connection to the dragon server dropped. Open the menu to fly again."); cleanup(); } };
       window.__dragonLive = { ws, get sent() { return ws.bufferedAmount; } };
 
       return {
