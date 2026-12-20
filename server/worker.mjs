@@ -12,7 +12,7 @@ const apiKey = process.env.PRESAGE_API_KEY;
 if (!apiKey) { send({ type: "error", message: "server has no PRESAGE_API_KEY" }); process.exit(1); }
 
 const sdk = new SmartSpectraSDK({ apiKey, requestedMetrics: LIVE_METRICS, enableTelemetry: false, enableAccumulatedOutput: false });
-let lastUs = 0, accepted = 0, refused = 0, metrics = 0;
+let lastUs = 0, lastT = null, accepted = 0, refused = 0, metrics = 0;
 
 sdk.on("metrics", (buf) => {
   const m = decodeMetrics(buf);
@@ -34,14 +34,23 @@ try {
 
 process.on("message", (msg) => {
   if (msg?.type === "jpeg") {
-    let us = Math.round(Number(msg.t) * 1000);
-    if (!(us > lastUs)) us = lastUs + 1;   // the SDK wants strictly increasing timestamps
+    // Frame clock: the phone's capture times, but a stall on the network (a gap over 2 s stops the SDK)
+    // is shortened to one frame, so a hiccup costs a moment of reading instead of the whole flight.
+    const t = Number(msg.t);
+    const step = lastT === null ? 33_333 : Math.min(Math.max(1, Math.round((t - lastT) * 1000)), 250_000);
+    lastT = t;
+    const us = lastUs + step;
     lastUs = us;
     let img;
     try { img = jpeg.decode(Buffer.from(msg.data), { useTArray: true, formatAsRGBA: true, maxResolutionInMP: 2 }); }
     catch { refused++; return; }
-    const ok = sdk.sendFrame(img.data, img.width, img.height, img.width * 4, PixelFormat.kRGBA, us);
-    ok ? accepted++ : refused++;
+    try {
+      const ok = sdk.sendFrame(img.data, img.width, img.height, img.width * 4, PixelFormat.kRGBA, us);
+      ok ? accepted++ : refused++;
+    } catch (e) {
+      refused++;
+      if (e && e.retryable === false && refused > 30 && accepted === 0) { send({ type: "error", message: e.message }); quit(); }
+    }
   } else if (msg?.type === "stop") quit();
 });
 process.on("disconnect", quit);

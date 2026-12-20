@@ -69,7 +69,7 @@ export function step(g, c, dt) {
 
   // the dragon: breath sets altitude, head turn sets how far forward it flies
   // kept clear of the HUD: the top band holds hearts, score and the form name
-  const ty = Math.max(200, Math.min(H - 150, H / 2 - c.lift * H * 0.36)), tx = 360 + c.yaw * 240;
+  const ty = Math.max(190, Math.min(H - 240, H / 2 - c.lift * H * 0.36)), tx = 360 + c.yaw * 240;
   d.y += (ty - d.y) * Math.min(1, dt * 3.2);
   d.x += (tx - d.x) * Math.min(1, dt * 2.5);
   d.trail.unshift({ x: d.x, y: d.y }); if (d.trail.length > 28) d.trail.length = 28;
