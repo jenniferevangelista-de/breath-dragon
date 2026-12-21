@@ -8,6 +8,7 @@ Breath Dragon is an arcade game where every signal the [Presage SmartSpectra SDK
 
 🎮 **Play in the browser (touch or keyboard, or ▶ Watch a real recorded flight):** https://jenniferevangelista-de.github.io/breath-dragon/
 📱 **Android app with the real camera (Android 9+, arm64):** https://jenniferevangelista-de.github.io/breath-dragon/breath-dragon.apk
+💻 **Real camera in any browser, one command** (needs your Presage key): `docker run -p 7860:7860 -e PRESAGE_API_KEY=your_key ghcr.io/jenniferevangelista-de/breath-dragon`, then open http://localhost:7860
 🎥 **Demo video (1:56, narrated), a real person's recorded flight:** https://jenniferevangelista-de.github.io/breath-dragon/media/breath-dragon-demo.mp4
 
 ![A real person on the left, the dragon flying on what Presage read from him on the right](https://jenniferevangelista-de.github.io/breath-dragon/media/flight.gif)
@@ -58,7 +59,8 @@ The end screen shows **what your body did**: blinks that became fireballs, heart
 
 ## Consent and data handling
 
-- The camera turns on only after a consent screen, in the desktop or Android app. The web page never asks for it.
+- The camera turns on only after a consent screen. The public web page has no camera button; the browser camera exists only on a live server you run with your own key (below).
+- **Browser camera (live server):** Presage has no browser SDK, so the page sends small JPEG frames (640 px on the long side, about 30 a second) over a WebSocket to the server, which hands each one to the official Presage Node SDK and drops it at once. Only the numbers come back. Frames are never written to disk or logged; each flight runs in its own process that ends with the flight; a flight is capped at 10 minutes. The key stays in the server's environment: players never see or paste it.
 - Breath Dragon keeps **no images and no video**. Camera frames are handed to the SmartSpectra SDK inside the app, which authenticates with **your own** Presage API key over Presage's channel. On Android the key you paste is kept in the app's private storage on that phone only; uninstalling the app (or clearing its data) deletes it, and a rejected key is deleted automatically. Authenticated requests let Presage associate SDK use with your key (see their Telemetry and Privacy page). The APK on GitHub is signed with a development key, not distributed through Google Play. Presage's public documentation does not say where frames are processed, so this project does not claim on-device processing. SDK telemetry is turned off (`enableTelemetry: false`); see Presage's [Telemetry and Privacy](https://smartspectra.presagetech.com/docs/telemetry-and-privacy) page for the SDK's own requests and retention.
 - The game keeps only the numbers it needs for the current flight, in memory. Nothing is saved when you close it.
 - The recorded flight in the web demo is **numbers** (breathing, pulse, face points) read by a CI job from a 62-second CC BY 4.0 vlog excerpt by David Revoy (`video/CREDITS.md`). The web page plays that same public clip in a corner, in sync, so you can see the face the numbers came from. The game itself never stores or uploads anyone's video.
@@ -66,7 +68,7 @@ The end screen shows **what your body did**: blinks that became fireballs, heart
 
 ## What it doesn't do
 
-- The browser version can't use the SDK (Presage ships for Node/Electron, Android and iOS, not the browser). In the browser, touch or a recorded real session stands in for the body; on a phone, use the Android app.
+- Presage has no browser SDK, so the browser camera needs the live server (one `docker run`). It is not hosted publicly: a server that reads 30 frames a second needs about two CPU cores, more than free hosting offers. The public page plays the recorded real flight and touch mode; on a phone, use the Android app.
 - No iPhone build yet: installing outside the App Store needs an Apple developer account.
 - Face expressions need good light and one face in view. If confidence is low, the dragon stays in its last form and falls back to Jade after 3 seconds.
 - EDA and HRV need 35 to 60 seconds of clean reading before they appear, so the storm and shield wake up later in a flight. In the 62-second recorded flight, HRV never arrived: the replay shows it as "…" (waiting) and the end screen says "not read".
@@ -77,11 +79,14 @@ Each line says what was checked and how. Nothing below is claimed from a run tha
 
 | Check | How | Result |
 |---|---|---|
-| Game rules and signal handling | `npm test` (Node) | 24 tests pass |
+| Game rules, signal handling, live server without a key | `npm test` (Node) | 26 tests pass |
 | Web build, every mode | `scripts/smoke.cjs`: battle and zen, with the recorded flight and with touch, in Chromium | the clock moves, no page errors |
 | iPhone browser | Playwright WebKit (iPhone 14, landscape and portrait) and Mobile Safari in the iOS Simulator, on GitHub's macOS runner | the recorded flight and touch play; Presage numbers reach the dragon |
 | Android app with the real SDK | Android 14 emulator on GitHub, a CC BY video fed in as the front camera | the app installs, the SDK authenticates and finds the face; blinks and speech reached the game. It found two bugs (a frozen flight, a crash when the camera was still stopping), both fixed |
-| Breath read live by the camera | — | **Not yet verified.** The emulator's virtual camera crops the picture, and the SDK kept asking for more of the chest. This needs a real phone |
+| Browser camera through the live server, with the real key | Chromium on GitHub, its camera fed a CC BY face video, a two-minute Zen flight (`tests/e2e/live-camera.cjs`, workflow `dragon-live`) | **passes**: 30 frames a second reached the SDK; breathing (19/min), pulse (63 bpm), pulse wave, arousal, blinks, speech, head and expression all came back and flew the dragon. HRV needs a longer clean reading. [Run log](https://github.com/jenniferevangelista-de/who-else-was-there/actions/runs/50665858199) (the key lives in that repo's secrets), saved result `docs/live-browser-result.json`, screenshot below |
+| Breath read live on a phone | — | **Not yet verified on a real phone.** The Android emulator's virtual camera crops the picture and the SDK kept asking for more of the chest |
+
+![Browser camera test: the dragon flying on breathing 19/min and pulse 63 read live by Presage through the server; the camera picture in the corner](docs/live-browser.png)
 
 The recorded flight is one person (David Revoy, CC BY 4.0). Its numbers are what Presage returned, but one person is not a test of how well the mapping works for everyone.
 
@@ -89,10 +94,13 @@ The recorded flight is one person (David Revoy, CC BY 4.0). Its numbers are what
 
 ```bash
 npm install
-npm test                       # 24 tests: controls, game rules, Android payload, docs match the code
+npm test                       # 26 tests: controls, game rules, Android payload, live server, docs match the code
 PRESAGE_API_KEY=... npm start  # desktop app with the camera
 node scripts/build.js --web    # browser build in web/ (touch + recorded flight)
+PRESAGE_API_KEY=... node server/live.mjs   # live server: open http://localhost:7860, play with the camera in the browser
 ```
+
+Or with Docker, no Node needed: `docker run -p 7860:7860 -e PRESAGE_API_KEY=your_key ghcr.io/jenniferevangelista-de/breath-dragon`. On another device in the same network the browser needs https for the camera, so put the server behind any https proxy or tunnel.
 
 A free API key is available at https://physiology.presagetech.com.
 

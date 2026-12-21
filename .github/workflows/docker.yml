@@ -15,17 +15,14 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: docker/login-action@v3
-        with:
-          registry: ghcr.io
-          username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
-      - uses: docker/build-push-action@v6
-        with:
-          context: .
-          push: true
-          tags: ghcr.io/jenniferevangelista-de/breath-dragon:latest
-          labels: org.opencontainers.image.source=https://github.com/jenniferevangelista-de/breath-dragon
+      - name: Build and push (plain docker CLI)
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          echo "$TOKEN" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+          docker build -t ghcr.io/jenniferevangelista-de/breath-dragon:latest \
+            --label org.opencontainers.image.source=https://github.com/jenniferevangelista-de/breath-dragon .
+          docker push ghcr.io/jenniferevangelista-de/breath-dragon:latest
       - name: Smoke test (no key: the page and /health answer)
         run: |
           docker run -d --name d -p 7860:7860 ghcr.io/jenniferevangelista-de/breath-dragon:latest

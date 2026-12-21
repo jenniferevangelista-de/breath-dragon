@@ -78,7 +78,7 @@ A few design decisions:
 
 ## How I tested it
 
-- **Game rules:** 24 automated tests, including one that fails if a number in these docs drifts from the code.
+- **Game rules:** 26 automated tests, including one that fails if a number in these docs drifts from the code.
 - **iPhone browser:** WebKit at iPhone size and Mobile Safari in the iOS Simulator: the recorded flight and touch play, and the Presage numbers reach the dragon.
 - **Android app, real SDK:** an Android 14 emulator on GitHub, with a CC BY video as its front camera. The SDK authenticated and found the face; blinks and speech reached the game. That run caught two bugs (a flight frozen on its first frame, a crash when the camera was still stopping), both fixed before this post.
 - **Not verified yet:** breath read live through a camera. The emulator's virtual camera crops the picture and the SDK kept asking for more of the chest. On a real phone, propped at arm's length with your chest in view, the game shows the SDK's own hint until breath arrives, and no worry attacks before then.
