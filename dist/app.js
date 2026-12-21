@@ -10,11 +10,12 @@
       zen_sub: "Sem inimigos, 2 minutos. Respire devagar e colete bal\xF5es",
       with_camera: "Jogar com a c\xE2mera",
       with_touch: "Jogar com o dedo",
-      watch: "Ver um voo gravado",
+      watch: "Ver um voo de exemplo",
       touch_help: "Segure para inspirar e solte para expirar \xB7 toque \xE0 direita para soltar fogo \xB7 deslize para cima para rugir \xB7 dois dedos para a chama \xB7 teclas 1 a 8 mudam a express\xE3o \xB7 no modo dedo, ritmo e pulso s\xE3o simulados (sim)",
       consent_title: "Posso usar a c\xE2mera?",
       consent_body: "O SDK da Presage l\xEA sua respira\xE7\xE3o, seu pulso e seu rosto pela c\xE2mera. Este jogo n\xE3o grava nenhuma imagem nem v\xEDdeo, guarda s\xF3 os n\xFAmeros do voo atual e desliga a c\xE2mera quando o voo acaba. Isto \xE9 um jogo de bem-estar, n\xE3o um exame.",
       consent_tip: "\u{1F4D0} Apoie o celular a um bra\xE7o de dist\xE2ncia, com luz no rosto: a c\xE2mera precisa ver o rosto e o peito. Leva uns 15 segundos para o drag\xE3o sentir seu pulso e uns 30 para a respira\xE7\xE3o.",
+      consent_server: "\u{1F512} No navegador, a Presage roda no servidor do jogo: cada quadro da c\xE2mera vai para l\xE1, o SDK l\xEA e o quadro \xE9 descartado na hora. Nada \xE9 gravado e voc\xEA n\xE3o precisa de chave.",
       consent_yes: "Sim, voar com a c\xE2mera",
       consent_no: "Agora n\xE3o",
       how: "Como o seu corpo controla o drag\xE3o",
@@ -44,7 +45,7 @@
       rate_talking: "lido, ignorado (falando)",
       zen_done: "Voo Zen completo: 2 minutos",
       long_blink: "\u{1F441}\uFE0F Piscada longa: s\xF3 solta fogo se voc\xEA fechar os olhos por meio segundo (piscadas normais n\xE3o contam)",
-      replay_badge: "\u25B6 VOO GRAVADO \xB7 n\xFAmeros reais da Presage lendo o v\xEDdeo ao lado",
+      replay_badge: "\u25B6 Exemplo: o drag\xE3o voa com a respira\xE7\xE3o e o rosto da pessoa do v\xEDdeo",
       apk_line: "No celular Android, o app usa a c\xE2mera de verdade:",
       apk_link: "baixar o app (APK)",
       sig: {
@@ -60,7 +61,7 @@
         head: ["Cabe\xE7a", "vira: avan\xE7a \xB7 inclina: pirueta"],
         expression: ["Express\xE3o", "muda a forma do drag\xE3o"]
       },
-      replay_note: "Voo gravado: n\xFAmeros reais de uma sess\xE3o Presage, tocados de novo.",
+      replay_note: "Voo de exemplo: a Presage leu o v\xEDdeo ao lado (David Revoy, artista, v\xEDdeo livre CC BY). Para voar com o seu rosto, volte ao menu e escolha \u{1F4F7} c\xE2mera.",
       touch_note: "Modo dedo: seu dedo faz o papel do corpo. No computador, quem controla \xE9 a c\xE2mera.",
       wellness: "Jogo de bem-estar. N\xE3o \xE9 exame nem diagn\xF3stico.",
       rotate: "Deite o celular para voar",
@@ -76,11 +77,12 @@
       zen_sub: "No enemies, 2 minutes. Breathe slowly and collect balloons",
       with_camera: "Play with the camera",
       with_touch: "Play with touch",
-      watch: "Watch a recorded flight",
+      watch: "Watch an example flight",
       touch_help: "Hold to breathe in and let go to breathe out \xB7 tap right to fire \xB7 swipe up to roar \xB7 two fingers for flame \xB7 keys 1 to 8 change the expression \xB7 in touch mode, pace and pulse are simulated (sim)",
       consent_title: "May I use the camera?",
       consent_body: "The Presage SDK reads your breathing, pulse and face from the camera. This game records no image or video, keeps only the numbers for the current flight, and turns the camera off when the flight ends. This is a wellbeing game, not a medical test.",
       consent_tip: "\u{1F4D0} Prop the phone an arm's length away with light on your face: the camera needs to see your face and chest. The dragon feels your pulse after about 15 seconds and your breathing after about 30.",
+      consent_server: "\u{1F512} In a browser, Presage runs on the game's server: each camera frame goes there, the SDK reads it and the frame is dropped at once. Nothing is recorded and you need no key.",
       consent_yes: "Yes, fly with the camera",
       consent_no: "Not now",
       how: "How your body flies the dragon",
@@ -110,7 +112,7 @@
       rate_talking: "read, set aside (talking)",
       zen_done: "Zen Glide complete: 2 minutes",
       long_blink: "\u{1F441}\uFE0F Long blink: fire only when you close your eyes for half a second (ordinary blinks don't count)",
-      replay_badge: "\u25B6 RECORDED FLIGHT \xB7 real Presage numbers read from the video beside it",
+      replay_badge: "\u25B6 Example: the dragon flies on the breath and face of the person in the video",
       apk_line: "On an Android phone, the app uses the real camera:",
       apk_link: "download the app (APK)",
       sig: {
@@ -126,7 +128,7 @@
         head: ["Head", "turn: fly forward \xB7 tilt: barrel roll"],
         expression: ["Expression", "changes the dragon's form"]
       },
-      replay_note: "Recorded flight: real numbers from a Presage session, played back.",
+      replay_note: "Example flight: Presage read the video beside it (David Revoy, artist, free CC BY video). To fly with your own face, go back to the menu and pick \u{1F4F7} camera.",
       touch_note: "Touch mode: your finger stands in for your body. On a computer, the camera flies it.",
       wellness: "A wellbeing game. Not a medical test or diagnosis.",
       rotate: "Turn your phone sideways to fly",
@@ -454,7 +456,7 @@
     g.t += dt;
     if (c.zen) g.stats.zenS += dt;
     if (c.calm > 0.5) g.stats.calmS += dt;
-    const ty = Math.max(200, Math.min(H - 150, H / 2 - c.lift * H * 0.36)), tx = 360 + c.yaw * 240;
+    const ty = Math.max(190, Math.min(H - 240, H / 2 - c.lift * H * 0.36)), tx = 360 + c.yaw * 240;
     d2.y += (ty - d2.y) * Math.min(1, dt * 3.2);
     d2.x += (tx - d2.x) * Math.min(1, dt * 2.5);
     d2.trail.unshift({ x: d2.x, y: d2.y });
@@ -1283,6 +1285,7 @@
         <h2>\u{1F4F7} ${t("consent_title")}</h2>
         <p>${t("consent_body")}</p>
         <p class="tip">${t("consent_tip")}</p>
+        ${sources.camera?.remote ? `<p class="tip">${t("consent_server")}</p>` : ""}
         <p class="fine">${t("wellness")}</p>
         ${sources.camera?.needsKey?.() ? `<label class="key">${t("key_label")}<input id="key" type="password" autocomplete="off" spellcheck="false" placeholder="${t("key_hint")}"></label>` : ""}
         <div class="row"><button class="go primary" id="yes">${t("consent_yes")}</button><button class="go" id="no">${t("consent_no")}</button></div>
@@ -1645,9 +1648,132 @@
     };
   }
 
+  // app/renderer/live.js
+  var LONG_SIDE = 640;
+  var QUALITY = 0.72;
+  var FPS = 30;
+  var MAX_BUFFERED = 6e5;
+  function liveUrl() {
+    const q = new URLSearchParams(location.search).get("server");
+    if (q) return q.replace(/^http/, "ws").replace(/\/$/, "") + "/live";
+    const base = document.querySelector('meta[name="dragon-server"]')?.content;
+    if (base) return base.replace(/^http/, "ws").replace(/\/$/, "") + "/live";
+    return (location.protocol === "https:" ? "wss://" : "ws://") + location.host + "/live";
+  }
+  function liveSource({ video, onStatus, url = liveUrl } = {}) {
+    return {
+      kind: "camera",
+      remote: true,
+      async start({ onFrame }) {
+        if (!navigator.mediaDevices?.getUserMedia) throw new Error("This browser cannot open the camera here (it needs https).");
+        const stream = await navigator.mediaDevices.getUserMedia({
+          audio: false,
+          video: { facingMode: "user", width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: FPS } }
+        });
+        const v = video || document.createElement("video");
+        v.muted = true;
+        v.playsInline = true;
+        v.srcObject = stream;
+        v.classList.add("on");
+        await v.play().catch(() => {
+        });
+        await new Promise((r) => v.videoWidth ? r() : v.onloadedmetadata = r);
+        const ws = new WebSocket(typeof url === "function" ? url() : url);
+        ws.binaryType = "arraybuffer";
+        const t0 = performance.now();
+        let stopped = false, timer = 0, busy = 0, isReady = false;
+        const cleanup = () => {
+          stopped = true;
+          clearInterval(timer);
+          stream.getTracks().forEach((x) => x.stop());
+          v.srcObject = null;
+          v.classList.remove("on");
+        };
+        await new Promise((resolve, reject) => {
+          const fail = (msg) => {
+            cleanup();
+            try {
+              ws.close();
+            } catch {
+            }
+            reject(new Error(msg));
+          };
+          ws.onerror = () => fail("Could not reach the dragon server. Check your internet and try again.");
+          ws.onmessage = (ev) => {
+            let m;
+            try {
+              m = JSON.parse(ev.data);
+            } catch {
+              return;
+            }
+            if (m.type === "ready") {
+              isReady = true;
+              resolve();
+              ws.onerror = null;
+            } else if (m.type === "busy") fail("All dragons are flying right now. Try again in a minute.");
+            else if (m.type === "error" && !stopped) {
+              onStatus?.("ERROR", m.message);
+              if (!isReady) fail(m.message || "The reader stopped.");
+            } else if (m.type === "frame") onFrame(m.f, (performance.now() - t0) / 1e3);
+            else if (m.type === "status") onStatus?.(m.code, m.hint);
+            else if (m.type === "timeout") onStatus?.("TIMEOUT", "Time's up for this flight.");
+          };
+        });
+        const k = Math.min(1, LONG_SIDE / Math.max(v.videoWidth, v.videoHeight));
+        const w = Math.round(v.videoWidth * k) & ~1, h = Math.round(v.videoHeight * k) & ~1;
+        const canvas = Object.assign(document.createElement("canvas"), { width: w, height: h });
+        const ctx = canvas.getContext("2d", { alpha: false });
+        const shoot = () => {
+          if (stopped || busy >= 2 || ws.readyState !== 1 || ws.bufferedAmount > MAX_BUFFERED) return;
+          busy++;
+          const t = performance.now();
+          ctx.drawImage(v, 0, 0, w, h);
+          canvas.toBlob(async (blob) => {
+            busy--;
+            if (!blob || stopped || ws.readyState !== 1) return;
+            const jpg = new Uint8Array(await blob.arrayBuffer());
+            const msg = new Uint8Array(8 + jpg.length);
+            new DataView(msg.buffer).setFloat64(0, t, true);
+            msg.set(jpg, 8);
+            ws.send(msg);
+          }, "image/jpeg", QUALITY);
+        };
+        timer = setInterval(shoot, 1e3 / FPS);
+        ws.onclose = () => {
+          if (!stopped) {
+            onStatus?.("CLOSED", "The connection to the dragon server dropped. Open the menu to fly again.");
+            cleanup();
+          }
+        };
+        window.__dragonLive = { ws, get sent() {
+          return ws.bufferedAmount;
+        } };
+        return {
+          async stop() {
+            cleanup();
+            try {
+              ws.close();
+            } catch {
+            }
+          }
+        };
+      }
+    };
+  }
+
   // web/entry.js
   (async () => {
-    const sources = { touch: touchSource(document.querySelector("#stage")) };
+    const note = (code, hint) => {
+      window.__dragonHint = { code, hint, at: performance.now() };
+    };
+    const sources = {};
+    try {
+      const health = liveUrl().replace(/^ws/, "http").replace(/\/live$/, "/health");
+      const r = await fetch(health, { cache: "no-store", signal: AbortSignal.timeout(8e3) });
+      if (r.ok && (await r.json()).key) sources.camera = liveSource({ video: document.querySelector("#self"), onStatus: note });
+    } catch {
+    }
+    sources.touch = touchSource(document.querySelector("#stage"));
     try {
       const r = await fetch("sessions/recorded.json");
       if (r.ok) {
@@ -1656,6 +1782,6 @@
       }
     } catch {
     }
-    mountGame({ sources, apk: "breath-dragon.apk" });
+    mountGame({ sources, apk: sources.camera ? null : "breath-dragon.apk" });
   })();
 })();
