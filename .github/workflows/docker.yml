@@ -23,7 +23,7 @@ jobs:
           docker build -t ghcr.io/jenniferevangelista-de/breath-dragon:latest \
             --label org.opencontainers.image.source=https://github.com/jenniferevangelista-de/breath-dragon .
           docker push ghcr.io/jenniferevangelista-de/breath-dragon:latest
-      - name: Smoke test (no key: the page and /health answer)
+      - name: "Smoke test: with no key, the page and /health still answer"
         run: |
           docker run -d --name d -p 7860:7860 ghcr.io/jenniferevangelista-de/breath-dragon:latest
           for i in $(seq 1 20); do curl -sf localhost:7860/health && break; sleep 2; done
