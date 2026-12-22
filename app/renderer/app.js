@@ -50,8 +50,11 @@ export function mountGame({ sources, apk = null }) {
         <label class="opt"><input type="checkbox" id="longblink" ${st.longBlink ? "checked" : ""}> ${t("long_blink")}</label>
         <h3>${t("how")}</h3>
         ${legend()}
+        <h3>${t("forms_how")}</h3>
+        <ul class="formlegend">${Object.keys(FORMS).map((k) => `<li data-form="${k}"><span>${t("faces")[k]}</span><b>${FORMS[k].name[st.lang]}</b><i>${FORMS[k].power[st.lang]}</i></li>`).join("")}</ul>
         <p class="fine">${t("wellness")}</p>
       </div>`;
+    document.querySelectorAll(".formlegend li").forEach((el) => el.style.setProperty("--c", FORMS[el.dataset.form].color));
     $("#longblink").addEventListener("change", (e) => { st.longBlink = e.target.checked; localStorage.setItem("longBlink", st.longBlink ? "1" : "0"); });
     $("#overlay").querySelectorAll(".go").forEach((b) => b.addEventListener("click", () => {
       const mode = b.closest(".mode").dataset.mode, src = b.dataset.src;
@@ -121,7 +124,7 @@ export function mountGame({ sources, apk = null }) {
         if (e.type === "roar") audio.roar();
         if (e.type === "lantern") audio.chime();
         if (e.type === "hit" || e.type === "shieldBreak") audio.thud();
-        if (e.type === "form") audio.setForm(e.form);
+        if (e.type === "form") { audio.setForm(e.form); formToast(e.form); }
       }
       audio.flame(c.flame); audio.breath(c.lift);
       renderer.draw(g, c, dt);
@@ -130,6 +133,14 @@ export function mountGame({ sources, apk = null }) {
       st.raf = requestAnimationFrame(loop);
     };
     st.raf = requestAnimationFrame(loop);
+  }
+
+  // a new form says which face woke it and what it does, big enough to read mid-flight
+  function formToast(k) {
+    const el = $("#formtoast"), f = FORMS[k];
+    el.textContent = `${t("faces")[k]} → ${f.name[st.lang]}: ${f.power[st.lang]}`;
+    el.style.setProperty("--c", f.color);
+    el.hidden = false; clearTimeout(st.toastT); st.toastT = setTimeout(() => { el.hidden = true; }, 2600);
   }
 
   function buildStrip() {
