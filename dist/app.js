@@ -19,6 +19,8 @@
       consent_yes: "Sim, voar com a c\xE2mera",
       consent_no: "Agora n\xE3o",
       how: "Como o seu corpo controla o drag\xE3o",
+      forms_how: "Seu rosto escolhe a forma do drag\xE3o (segure a express\xE3o 1,5 s)",
+      faces: { neutral: "\u{1F610} rosto neutro", happy: "\u{1F604} sorriso", angry: "\u{1F620} raiva", sad: "\u{1F622} tristeza", fear: "\u{1F628} medo", surprise: "\u{1F62E} surpresa", disgust: "\u{1F922} nojo", contempt: "\u{1F60F} desd\xE9m" },
       again: "Voar de novo",
       menu: "Menu",
       lang: "English",
@@ -86,6 +88,8 @@
       consent_yes: "Yes, fly with the camera",
       consent_no: "Not now",
       how: "How your body flies the dragon",
+      forms_how: "Your face picks the dragon's form (hold the expression 1.5 s)",
+      faces: { neutral: "\u{1F610} neutral face", happy: "\u{1F604} smile", angry: "\u{1F620} anger", sad: "\u{1F622} sadness", fear: "\u{1F628} fear", surprise: "\u{1F62E} surprise", disgust: "\u{1F922} disgust", contempt: "\u{1F60F} contempt" },
       again: "Fly again",
       menu: "Menu",
       lang: "Portugu\xEAs",
@@ -1267,8 +1271,11 @@
         <label class="opt"><input type="checkbox" id="longblink" ${st.longBlink ? "checked" : ""}> ${t("long_blink")}</label>
         <h3>${t("how")}</h3>
         ${legend()}
+        <h3>${t("forms_how")}</h3>
+        <ul class="formlegend">${Object.keys(FORMS).map((k) => `<li data-form="${k}"><span>${t("faces")[k]}</span><b>${FORMS[k].name[st.lang]}</b><i>${FORMS[k].power[st.lang]}</i></li>`).join("")}</ul>
         <p class="fine">${t("wellness")}</p>
       </div>`;
+      document.querySelectorAll(".formlegend li").forEach((el) => el.style.setProperty("--c", FORMS[el.dataset.form].color));
       $("#longblink").addEventListener("change", (e) => {
         st.longBlink = e.target.checked;
         localStorage.setItem("longBlink", st.longBlink ? "1" : "0");
@@ -1359,7 +1366,10 @@
           if (e.type === "roar") audio.roar();
           if (e.type === "lantern") audio.chime();
           if (e.type === "hit" || e.type === "shieldBreak") audio.thud();
-          if (e.type === "form") audio.setForm(e.form);
+          if (e.type === "form") {
+            audio.setForm(e.form);
+            formToast(e.form);
+          }
         }
         audio.flame(c.flame);
         audio.breath(c.lift);
@@ -1369,6 +1379,16 @@
         st.raf = requestAnimationFrame(loop);
       };
       st.raf = requestAnimationFrame(loop);
+    }
+    function formToast(k) {
+      const el = $("#formtoast"), f = FORMS[k];
+      el.textContent = `${t("faces")[k]} \u2192 ${f.name[st.lang]}: ${f.power[st.lang]}`;
+      el.style.setProperty("--c", f.color);
+      el.hidden = false;
+      clearTimeout(st.toastT);
+      st.toastT = setTimeout(() => {
+        el.hidden = true;
+      }, 2600);
     }
     function buildStrip() {
       $("#strip").innerHTML = SIGNALS.map((k) => `
@@ -1649,8 +1669,8 @@
   }
 
   // app/renderer/live.js
-  var LONG_SIDE = 640;
-  var QUALITY = 0.72;
+  var LONG_SIDE = 512;
+  var QUALITY = 0.62;
   var FPS = 30;
   var MAX_BUFFERED = 6e5;
   function liveUrl() {
