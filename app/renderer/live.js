@@ -3,8 +3,8 @@
 // the official Node SDK reads them, and the numbers come back. No key on the player's side.
 // Frames are not kept: the server drops each one once the SDK has read it.
 
-const LONG_SIDE = 640;      // longest side sent: enough for face + chest, ~25-40 KB a frame
-const QUALITY = 0.72;
+const LONG_SIDE = 512;      // longest side sent: enough for face + chest, ~12-20 KB a frame
+const QUALITY = 0.62;       // ~3-4 Mbit/s at 30 frames a second, fine on phone networks
 const FPS = 30;              // the pulse needs a steady frame rate
 const MAX_BUFFERED = 600_000;  // on a slow network, skip frames instead of falling behind
 

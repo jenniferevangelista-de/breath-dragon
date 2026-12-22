@@ -64,7 +64,7 @@ wss.on("connection", (ws, req) => {
     w.on("message", (m) => {
       if (m?.type === "bye") { log("reader end", { seconds: Math.round((Date.now() - started) / 1000), frames, restarts, ...m }); return; }
       if (m?.type === "ready") { ready = true; if (restarts) return; }
-      if (m?.type === "error" && m.retryable === false && !ended) { log("reader error", m.code, m.message); w.send({ type: "stop" }); return; }
+      if (m?.type === "error" && ready) { log("reader error", m.code, m.message); return; }   // the reader quits; exit starts a fresh one
       out(m);
     });
     w.on("exit", (code) => {

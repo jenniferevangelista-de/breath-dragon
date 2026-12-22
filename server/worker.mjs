@@ -23,7 +23,11 @@ sdk.on("metrics", (buf) => {
   if (Object.keys(f).length) { metrics++; send({ type: "frame", f }); }
 });
 sdk.on("validationStatus", (code, ts, hint) => send({ type: "status", code, hint }));
-sdk.on("error", (code, message, retryable) => send({ type: "error", code, message, retryable }));
+let running = false;
+// once the session has run, any stop (low frame rate, a stall, an SDK error) ends this reader;
+// the parent starts a fresh one so the flight goes on
+sdk.on("processingStatus", (st) => { if (st === 3) running = true; else if (running && (st === 1 || st === 5)) quit(); });
+sdk.on("error", (code, message, retryable) => { send({ type: "error", code, message, retryable }); if (running) quit(); });
 
 try {
   sdk.useCustomInput();
