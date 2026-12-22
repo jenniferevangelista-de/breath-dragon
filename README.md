@@ -13,6 +13,22 @@ Breath Dragon is an arcade game where every signal the [Presage SmartSpectra SDK
 
 ![A real person on the left, the dragon flying on what Presage read from him on the right](https://jenniferevangelista-de.github.io/breath-dragon/media/flight.gif)
 
+## By the numbers
+
+| | |
+|---|---|
+| **11** | Presage signals, each one a game control |
+| **8** | facial expressions, each one a dragon form with its own power |
+| **0** | buttons in flight, images stored, keys in the browser |
+| **4** | ways to fly: Android app (native SDK), browser camera (live server), desktop (Electron), web (touch or a recorded real flight) |
+| **30** | camera frames a second reaching the SDK in the browser camera test |
+| **19/min · 63 bpm** | breathing and pulse Presage read live in that test, with **9 of 11** signals arriving |
+| **26 + 2** | automated tests (JavaScript + Kotlin), plus 3 end-to-end runs on GitHub: browser camera with the real key, Android emulator, iPhone WebKit |
+| **2** | Presage SDKs used, both 3.5.0: Node (desktop and live server) and Android |
+| **3** | Presage models the SDK loaded on top of its breathing, pulse and face pipeline, by its own log: `expressions-inference`, `eda-tonic-inference`, `phasic-bp-inference` |
+
+The Android app was also flown by the author on her own phone with its front camera.
+
 ## Every signal is a control
 
 | Presage signal | What it does in the game |
@@ -29,7 +45,7 @@ Breath Dragon is an arcade game where every signal the [Presage SmartSpectra SDK
 | 🙆 Head turn / tilt (face landmarks) | Turn to fly forward or back, tilt for a barrel roll |
 | 🎭 Expression | Changes the dragon's form and power (table below) |
 
-Your face picks one of **8 forms**:
+Your face picks one of **8 forms**. Hold the expression for 1.5 s (a flicker doesn't count); the menu lists them, and a banner names the face and the power each time the form changes:
 
 | Expression | Form | Power |
 |---|---|---|
@@ -84,7 +100,7 @@ Each line says what was checked and how. Nothing below is claimed from a run tha
 | iPhone browser | Playwright WebKit (iPhone 14, landscape and portrait) and Mobile Safari in the iOS Simulator, on GitHub's macOS runner | the recorded flight and touch play; Presage numbers reach the dragon |
 | Android app with the real SDK | Android 14 emulator on GitHub, a CC BY video fed in as the front camera | the app installs, the SDK authenticates and finds the face; blinks and speech reached the game. It found two bugs (a frozen flight, a crash when the camera was still stopping), both fixed |
 | Browser camera through the live server, with the real key | Chromium on GitHub, its camera fed a CC BY face video, a two-minute Zen flight (`tests/e2e/live-camera.cjs`, workflow `dragon-live`) | **passes**: 30 frames a second reached the SDK; breathing (19/min), pulse (63 bpm), pulse wave, arousal, blinks, speech, head and expression all came back and flew the dragon. HRV needs a longer clean reading. [Run log](https://github.com/jenniferevangelista-de/who-else-was-there/actions/runs/50665858199) (the key lives in that repo's secrets), saved result `docs/live-browser-result.json`, screenshot below |
-| Breath read live on a phone | — | **Not yet verified on a real phone.** The Android emulator's virtual camera crops the picture and the SDK kept asking for more of the chest |
+| Android app on a real phone | the author's own Android phone, front camera, her personal build | **works**: the SDK reads her and the dragon flies. Hand-tested, so no numbers were recorded from that flight |
 
 ![Browser camera test: the dragon flying on breathing 19/min and pulse 63 read live by Presage through the server; the camera picture in the corner](docs/live-browser.png)
 

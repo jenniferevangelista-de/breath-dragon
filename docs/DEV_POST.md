@@ -17,6 +17,15 @@ You are a long, eastern-style dragon gliding over a woodcut night above Rio de J
 
 ![The dragon flying on numbers Presage read from a real person, whose face plays in the corner](https://jenniferevangelista-de.github.io/breath-dragon/media/flight.gif)
 
+## By the numbers
+
+- **11** Presage signals, each one a game control · **8** expressions, each one a dragon form
+- **0** buttons in flight, **0** images stored, **0** keys in the browser
+- **4** ways to fly: Android app, browser camera, desktop, web
+- **30** frames a second into the SDK in the browser test, where Presage read **19 breaths/min** and **63 bpm** live, with **9 of 11** signals arriving
+- **26 + 2** automated tests (JavaScript + Kotlin) and **3** end-to-end runs on GitHub
+- **2** Presage SDKs (Node and Android, 3.5.0) and the **3** models the SDK loaded by its own log: `expressions-inference`, `eda-tonic-inference`, `phasic-bp-inference`
+
 ## Demo
 
 🎥 **Demo video (1:56, narrated):** https://jenniferevangelista-de.github.io/breath-dragon/media/breath-dragon-demo.mp4
@@ -56,7 +65,19 @@ Eleven signals, eleven controls:
 | 🙆 Head turn / tilt (landmarks) | Fly forward / barrel roll |
 | 🎭 Expression (8 classes) | Changes the dragon's form |
 
-The expression model picks one of **8 dragon forms**, each with a power: happy is Gold (double points), angry is Ember (piercing fire), sad is Rain (slow healing), fear is Ghost (phase through hits), surprise is Lightning (speed), disgust is Venom, contempt is Eclipse (homing fire), neutral is Jade. In the recorded flight, one person talking to a camera for a minute woke up 4 of the 8 forms (Jade, Gold, Rain, Lightning) without trying to, each held long enough to count.
+The expression model picks one of **8 dragon forms**. Hold a face for 1.5 s; a banner names the face and its power each time the form changes:
+
+| Your face | Dragon form | Power |
+|---|---|---|
+| 😐 Neutral | Jade | Balanced |
+| 😄 Smile | Gold | Double points |
+| 😠 Anger | Ember | Fire pierces through |
+| 😢 Sadness | Rain | Heals slowly |
+| 😨 Fear | Ghost | Phases through hits |
+| 😲 Surprise | Lightning | Speed burst |
+| 🤢 Disgust | Venom | Venom trail |
+| 😒 Contempt | Eclipse | Homing fireballs |
+ In the recorded flight, one person talking to a camera for a minute woke up 4 of the 8 forms (Jade, Gold, Rain, Lightning) without trying to, each held long enough to count.
 
 A few design decisions:
 
@@ -86,7 +107,7 @@ A few design decisions:
 - **iPhone browser:** WebKit at iPhone size and Mobile Safari in the iOS Simulator: the recorded flight and touch play, and the Presage numbers reach the dragon.
 - **Android app, real SDK:** an Android 14 emulator on GitHub, with a CC BY video as its front camera. The SDK authenticated and found the face; blinks and speech reached the game. That run caught two bugs (a flight frozen on its first frame, a crash when the camera was still stopping), both fixed before this post.
 - **Browser camera, real key, end to end:** Chromium on GitHub with its camera fed a CC BY face video, a two-minute Zen flight through the live server. **It passes:** 30 frames a second reached the SDK, and breathing (19/min), pulse (63 bpm), pulse wave, arousal, blinks, speech, head and expression all came back and flew the dragon. HRV needs a longer clean reading. The result is saved in the repo (`docs/live-browser-result.json`) and a test checks these numbers against it.
-- **Not verified yet on a real phone:** breath read live by the Android app. The emulator's virtual camera crops the picture and the SDK kept asking for more of the chest. On a real phone, propped at arm's length with your chest in view, the game shows the SDK's own hint until breath arrives, and no worry attacks before then.
+- **Android app on a real phone:** I flew it on my own Android phone with the front camera, and it works. That was by hand, so there are no numbers from it. The emulator's virtual camera crops the picture and the SDK kept asking for more of the chest. On a real phone, propped at arm's length with your chest in view, the game shows the SDK's own hint until breath arrives, and no worry attacks before then.
 
 ## What I learned
 
